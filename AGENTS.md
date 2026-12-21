@@ -1,0 +1,6 @@
+- Only compile in `--release` mode. Debug mode will be slow and take up lots of disk space.
+- The root `README.md` should stay terse. Only include basic usage instructions. Do not include other documentation or explanation. Those should be clear from the rust docs.
+- Keep the rust docs up to date. They should be concise and clear.
+- Keep commit messages terse: at most two sentences.
+- Do not commit plan files unless explicitly asked.
+- Do not include any session identifiers in the git history.
