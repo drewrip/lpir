@@ -1,0 +1,91 @@
+{
+    "total_memory_allocated": 0,
+    "total_bytes_written": 0,
+    "total_bytes_read": 0,
+    "system_peak_temp_dir_size": 0,
+    "system_peak_buffer_memory": 294912,
+    "rows_returned": 0,
+    "result_set_size": 0,
+    "latency": 0.000240167,
+    "wal_replay_entry_count": 0,
+    "extra_info": {},
+    "commit_local_storage_latency": 0.0,
+    "attach_load_storage_latency": 0.0,
+    "query_name": "EXPLAIN (ANALYZE, FORMAT JSON) SELECT unnest([1, 2, 3])",
+    "cpu_time": 0.0000034990000000000003,
+    "checkpoint_latency": 0.0,
+    "cumulative_cardinality": 7,
+    "waiting_to_attach_latency": 0.0,
+    "write_to_wal_latency": 0.0,
+    "attach_replay_wal_latency": 0.0,
+    "blocked_thread_time": 0.0,
+    "cumulative_rows_scanned": 0,
+    "children": [
+        {
+            "system_peak_temp_dir_size": 0,
+            "result_set_size": 0,
+            "operator_type": "EXPLAIN_ANALYZE",
+            "operator_timing": 2.08e-7,
+            "operator_rows_scanned": 0,
+            "extra_info": {},
+            "system_peak_buffer_memory": 0,
+            "cumulative_rows_scanned": 0,
+            "cpu_time": 0.0000034990000000000003,
+            "operator_name": "EXPLAIN_ANALYZE",
+            "cumulative_cardinality": 7,
+            "operator_cardinality": 0,
+            "children": [
+                {
+                    "cumulative_cardinality": 7,
+                    "operator_cardinality": 3,
+                    "cumulative_rows_scanned": 0,
+                    "operator_name": "PROJECTION",
+                    "cpu_time": 0.0000032910000000000003,
+                    "operator_rows_scanned": 0,
+                    "system_peak_buffer_memory": 0,
+                    "extra_info": {
+                        "Projections": "UNNEST(list_value(1, 2, 3))",
+                        "Estimated Cardinality": "1"
+                    },
+                    "operator_timing": 1.66e-7,
+                    "system_peak_temp_dir_size": 0,
+                    "result_set_size": 12,
+                    "operator_type": "PROJECTION",
+                    "children": [
+                        {
+                            "system_peak_temp_dir_size": 0,
+                            "result_set_size": 24,
+                            "operator_type": "UNNEST",
+                            "operator_timing": 0.000002916,
+                            "operator_rows_scanned": 0,
+                            "extra_info": {},
+                            "system_peak_buffer_memory": 0,
+                            "cumulative_rows_scanned": 0,
+                            "cpu_time": 0.000003125,
+                            "operator_name": "UNNEST",
+                            "cumulative_cardinality": 4,
+                            "operator_cardinality": 3,
+                            "children": [
+                                {
+                                    "cumulative_cardinality": 1,
+                                    "operator_cardinality": 1,
+                                    "cumulative_rows_scanned": 0,
+                                    "operator_name": "DUMMY_SCAN",
+                                    "cpu_time": 2.09e-7,
+                                    "operator_rows_scanned": 0,
+                                    "system_peak_buffer_memory": 0,
+                                    "extra_info": {},
+                                    "operator_timing": 2.09e-7,
+                                    "system_peak_temp_dir_size": 0,
+                                    "result_set_size": 4,
+                                    "operator_type": "DUMMY_SCAN",
+                                    "children": []
+                                }
+                            ]
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

@@ -1,0 +1,66 @@
+{
+    "total_memory_allocated": 0,
+    "total_bytes_written": 0,
+    "total_bytes_read": 695,
+    "system_peak_temp_dir_size": 0,
+    "system_peak_buffer_memory": 688224,
+    "rows_returned": 0,
+    "result_set_size": 0,
+    "latency": 0.000406792,
+    "wal_replay_entry_count": 0,
+    "extra_info": {},
+    "commit_local_storage_latency": 0.0,
+    "attach_load_storage_latency": 0.0,
+    "query_name": "EXPLAIN (ANALYZE, FORMAT JSON) SELECT * FROM read_parquet('t.parquet') WHERE a > 5",
+    "cpu_time": 0.000033832000000000004,
+    "checkpoint_latency": 0.0,
+    "cumulative_cardinality": 994,
+    "waiting_to_attach_latency": 0.0,
+    "write_to_wal_latency": 0.0,
+    "attach_replay_wal_latency": 0.0,
+    "blocked_thread_time": 0.0,
+    "cumulative_rows_scanned": 1000,
+    "children": [
+        {
+            "system_peak_temp_dir_size": 0,
+            "result_set_size": 0,
+            "operator_type": "EXPLAIN_ANALYZE",
+            "operator_timing": 4.1e-8,
+            "operator_rows_scanned": 0,
+            "extra_info": {},
+            "system_peak_buffer_memory": 0,
+            "cumulative_rows_scanned": 1000,
+            "cpu_time": 0.000033832000000000004,
+            "operator_name": "EXPLAIN_ANALYZE",
+            "cumulative_cardinality": 994,
+            "operator_cardinality": 0,
+            "children": [
+                {
+                    "cumulative_cardinality": 994,
+                    "operator_cardinality": 994,
+                    "cumulative_rows_scanned": 1000,
+                    "operator_name": "READ_PARQUET",
+                    "cpu_time": 0.000033791,
+                    "operator_rows_scanned": 1000,
+                    "system_peak_buffer_memory": 0,
+                    "extra_info": {
+                        "Function": "READ_PARQUET",
+                        "Projections": [
+                            "a",
+                            "b"
+                        ],
+                        "Filters": "a>5",
+                        "Estimated Cardinality": "200",
+                        "Total Files Read": "1",
+                        "Filename(s)": "t.parquet"
+                    },
+                    "operator_timing": 0.000033791,
+                    "system_peak_temp_dir_size": 0,
+                    "result_set_size": 19880,
+                    "operator_type": "TABLE_SCAN",
+                    "children": []
+                }
+            ]
+        }
+    ]
+}

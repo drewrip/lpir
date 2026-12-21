@@ -1,0 +1,15 @@
+[
+    {
+        "name": "READ_PARQUET",
+        "children": [],
+        "extra_info": {
+            "Function": "READ_PARQUET",
+            "Projections": [
+                "a",
+                "b"
+            ],
+            "Filters": "(a > 5)",
+            "Estimated Cardinality": "200"
+        }
+    }
+]

@@ -1,0 +1,229 @@
+{
+    "total_memory_allocated": 19922944,
+    "total_bytes_written": 0,
+    "total_bytes_read": 262144,
+    "system_peak_temp_dir_size": 0,
+    "system_peak_buffer_memory": 23519232,
+    "rows_returned": 0,
+    "result_set_size": 0,
+    "latency": 0.005754292,
+    "wal_replay_entry_count": 0,
+    "extra_info": {},
+    "commit_local_storage_latency": 0.0,
+    "attach_load_storage_latency": 0.0,
+    "query_name": "EXPLAIN (ANALYZE, FORMAT JSON) SELECT * FROM t WHERE a IN (SELECT a FROM u WHERE u.c > t.a)",
+    "cpu_time": 0.008000704000000008,
+    "checkpoint_latency": 0.0,
+    "cumulative_cardinality": 1002000,
+    "waiting_to_attach_latency": 0.0,
+    "write_to_wal_latency": 0.0,
+    "attach_replay_wal_latency": 0.0,
+    "blocked_thread_time": 0.0,
+    "cumulative_rows_scanned": 2000,
+    "children": [
+        {
+            "system_peak_temp_dir_size": 0,
+            "result_set_size": 0,
+            "operator_type": "EXPLAIN_ANALYZE",
+            "operator_timing": 0.0,
+            "operator_rows_scanned": 0,
+            "extra_info": {},
+            "system_peak_buffer_memory": 0,
+            "cumulative_rows_scanned": 2000,
+            "cpu_time": 0.008000704000000008,
+            "operator_name": "EXPLAIN_ANALYZE",
+            "cumulative_cardinality": 1002000,
+            "operator_cardinality": 0,
+            "children": [
+                {
+                    "cumulative_cardinality": 1002000,
+                    "operator_cardinality": 0,
+                    "cumulative_rows_scanned": 2000,
+                    "operator_name": "RIGHT_DELIM_JOIN",
+                    "cpu_time": 0.008000704000000008,
+                    "operator_rows_scanned": 0,
+                    "system_peak_buffer_memory": 0,
+                    "extra_info": {
+                        "Join Type": "RIGHT_SEMI",
+                        "Conditions": [
+                            "a IS NOT DISTINCT FROM a",
+                            "#0 = a"
+                        ],
+                        "Estimated Cardinality": "200",
+                        "Delim Index": "1"
+                    },
+                    "operator_timing": 0.000113875,
+                    "system_peak_temp_dir_size": 0,
+                    "result_set_size": 0,
+                    "operator_type": "RIGHT_DELIM_JOIN",
+                    "children": [
+                        {
+                            "system_peak_temp_dir_size": 0,
+                            "result_set_size": 20000,
+                            "operator_type": "TABLE_SCAN",
+                            "operator_timing": 0.000049542,
+                            "operator_rows_scanned": 1000,
+                            "extra_info": {
+                                "Table": "db.main.t",
+                                "Type": "Sequential Scan",
+                                "Projections": [
+                                    "a",
+                                    "b"
+                                ],
+                                "Estimated Cardinality": "1000"
+                            },
+                            "system_peak_buffer_memory": 0,
+                            "cumulative_rows_scanned": 1000,
+                            "cpu_time": 0.000049542,
+                            "operator_name": "SEQ_SCAN",
+                            "cumulative_cardinality": 1000,
+                            "operator_cardinality": 1000,
+                            "children": []
+                        },
+                        {
+                            "system_peak_temp_dir_size": 0,
+                            "result_set_size": 0,
+                            "operator_type": "HASH_JOIN",
+                            "operator_timing": 0.0012697119999999997,
+                            "operator_rows_scanned": 0,
+                            "extra_info": {
+                                "Join Type": "RIGHT_SEMI",
+                                "Conditions": [
+                                    "a IS NOT DISTINCT FROM a",
+                                    "#0 = a"
+                                ],
+                                "Estimated Cardinality": "200"
+                            },
+                            "system_peak_buffer_memory": 0,
+                            "cumulative_rows_scanned": 1000,
+                            "cpu_time": 0.005039913000000007,
+                            "operator_name": "HASH_JOIN",
+                            "cumulative_cardinality": 1000000,
+                            "operator_cardinality": 0,
+                            "children": [
+                                {
+                                    "cumulative_cardinality": 1000000,
+                                    "operator_cardinality": 499500,
+                                    "cumulative_rows_scanned": 1000,
+                                    "operator_name": "PROJECTION",
+                                    "cpu_time": 0.0037702010000000073,
+                                    "operator_rows_scanned": 0,
+                                    "system_peak_buffer_memory": 0,
+                                    "extra_info": {
+                                        "Projections": [
+                                            "a",
+                                            "a"
+                                        ],
+                                        "Estimated Cardinality": "6320"
+                                    },
+                                    "operator_timing": 0.00001058300000000002,
+                                    "system_peak_temp_dir_size": 0,
+                                    "result_set_size": 3996000,
+                                    "operator_type": "PROJECTION",
+                                    "children": [
+                                        {
+                                            "system_peak_temp_dir_size": 0,
+                                            "result_set_size": 7992000,
+                                            "operator_type": "PIECEWISE_MERGE_JOIN",
+                                            "operator_timing": 0.003720993000000007,
+                                            "operator_rows_scanned": 0,
+                                            "extra_info": {
+                                                "Join Type": "INNER",
+                                                "Conditions": "c > CAST(a AS DOUBLE)",
+                                                "Estimated Cardinality": "6320"
+                                            },
+                                            "system_peak_buffer_memory": 0,
+                                            "cumulative_rows_scanned": 1000,
+                                            "cpu_time": 0.003759618000000007,
+                                            "operator_name": "PIECEWISE_MERGE_JOIN",
+                                            "cumulative_cardinality": 500500,
+                                            "operator_cardinality": 499500,
+                                            "children": [
+                                                {
+                                                    "cumulative_cardinality": 1000,
+                                                    "operator_cardinality": 1000,
+                                                    "cumulative_rows_scanned": 1000,
+                                                    "operator_name": "SEQ_SCAN",
+                                                    "cpu_time": 0.000038625000000000004,
+                                                    "operator_rows_scanned": 1000,
+                                                    "system_peak_buffer_memory": 0,
+                                                    "extra_info": {
+                                                        "Table": "db.main.u",
+                                                        "Type": "Sequential Scan",
+                                                        "Projections": [
+                                                            "c",
+                                                            "a"
+                                                        ],
+                                                        "Dynamic Filters": "optional: c>=0.0",
+                                                        "Estimated Cardinality": "1000"
+                                                    },
+                                                    "operator_timing": 0.000038625000000000004,
+                                                    "system_peak_temp_dir_size": 0,
+                                                    "result_set_size": 12000,
+                                                    "operator_type": "TABLE_SCAN",
+                                                    "children": []
+                                                },
+                                                {
+                                                    "cumulative_cardinality": 0,
+                                                    "operator_cardinality": 0,
+                                                    "cumulative_rows_scanned": 0,
+                                                    "operator_name": "DELIM_SCAN",
+                                                    "cpu_time": 0.0,
+                                                    "operator_rows_scanned": 0,
+                                                    "system_peak_buffer_memory": 0,
+                                                    "extra_info": {
+                                                        "Delim Index": "1",
+                                                        "Estimated Cardinality": "632"
+                                                    },
+                                                    "operator_timing": 0.0,
+                                                    "system_peak_temp_dir_size": 0,
+                                                    "result_set_size": 0,
+                                                    "operator_type": "DELIM_SCAN",
+                                                    "children": []
+                                                }
+                                            ]
+                                        }
+                                    ]
+                                },
+                                {
+                                    "cumulative_cardinality": 0,
+                                    "operator_cardinality": 0,
+                                    "cumulative_rows_scanned": 0,
+                                    "operator_name": "DUMMY_SCAN",
+                                    "cpu_time": 0.0,
+                                    "operator_rows_scanned": 0,
+                                    "system_peak_buffer_memory": 0,
+                                    "extra_info": {},
+                                    "operator_timing": 0.0,
+                                    "system_peak_temp_dir_size": 0,
+                                    "result_set_size": 0,
+                                    "operator_type": "DUMMY_SCAN",
+                                    "children": []
+                                }
+                            ]
+                        },
+                        {
+                            "system_peak_temp_dir_size": 0,
+                            "result_set_size": 4000,
+                            "operator_type": "HASH_GROUP_BY",
+                            "operator_timing": 0.002797374,
+                            "operator_rows_scanned": 0,
+                            "extra_info": {
+                                "Groups": "#0",
+                                "Aggregates": "",
+                                "Estimated Cardinality": "632"
+                            },
+                            "system_peak_buffer_memory": 0,
+                            "cumulative_rows_scanned": 0,
+                            "cpu_time": 0.002797374,
+                            "operator_name": "HASH_GROUP_BY",
+                            "cumulative_cardinality": 1000,
+                            "operator_cardinality": 1000,
+                            "children": []
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

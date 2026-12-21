@@ -1,0 +1,441 @@
+{
+    "total_memory_allocated": 17563648,
+    "total_bytes_written": 0,
+    "total_bytes_read": 1572864,
+    "system_peak_temp_dir_size": 0,
+    "system_peak_buffer_memory": 23085056,
+    "rows_returned": 0,
+    "result_set_size": 0,
+    "latency": 0.00332,
+    "wal_replay_entry_count": 0,
+    "extra_info": {},
+    "commit_local_storage_latency": 0.0,
+    "attach_load_storage_latency": 0.0,
+    "query_name": "EXPLAIN (ANALYZE, FORMAT JSON) SELECT\n    n_name,\n    sum(l_extendedprice * (1 - l_discount)) AS revenue\nFROM\n    customer,\n    orders,\n    lineitem,\n    supplier,\n    nation,\n    region\nWHERE\n    c_custkey = o_custkey\n    AND l_orderkey = o_orderkey\n    AND l_suppkey = s_suppkey\n    AND c_nationkey = s_nationkey\n    AND s_nationkey = n_nationkey\n    AND n_regionkey = r_regionkey\n    AND r_name = 'ASIA'\n    AND o_orderdate >= CAST('1994-01-01' AS date)\n    AND o_orderdate < CAST('1995-01-01' AS date)\nGROUP BY\n    n_name\nORDER BY\n    revenue DESC;",
+    "cpu_time": 0.001715424,
+    "checkpoint_latency": 0.0,
+    "cumulative_cardinality": 60874,
+    "waiting_to_attach_latency": 0.0,
+    "write_to_wal_latency": 0.0,
+    "attach_replay_wal_latency": 0.0,
+    "blocked_thread_time": 0.0,
+    "cumulative_rows_scanned": 76805,
+    "children": [
+        {
+            "system_peak_temp_dir_size": 0,
+            "result_set_size": 0,
+            "operator_type": "EXPLAIN_ANALYZE",
+            "operator_timing": 2.09e-7,
+            "operator_rows_scanned": 0,
+            "extra_info": {},
+            "system_peak_buffer_memory": 0,
+            "cumulative_rows_scanned": 76805,
+            "cpu_time": 0.001715424,
+            "operator_name": "EXPLAIN_ANALYZE",
+            "cumulative_cardinality": 60874,
+            "operator_cardinality": 0,
+            "children": [
+                {
+                    "cumulative_cardinality": 60874,
+                    "operator_cardinality": 5,
+                    "cumulative_rows_scanned": 76805,
+                    "operator_name": "PROJECTION",
+                    "cpu_time": 0.001715215,
+                    "operator_rows_scanned": 0,
+                    "system_peak_buffer_memory": 0,
+                    "extra_info": {
+                        "Projections": [
+                            "__internal_decompress_string(#0)",
+                            "#1"
+                        ],
+                        "Estimated Cardinality": "0"
+                    },
+                    "operator_timing": 4.58e-7,
+                    "system_peak_temp_dir_size": 0,
+                    "result_set_size": 160,
+                    "operator_type": "PROJECTION",
+                    "children": [
+                        {
+                            "system_peak_temp_dir_size": 0,
+                            "result_set_size": 160,
+                            "operator_type": "ORDER_BY",
+                            "operator_timing": 0.000131917,
+                            "operator_rows_scanned": 0,
+                            "extra_info": {
+                                "Order By": "sum((db.main.lineitem.l_extendedprice * (1 - db.main.lineitem.l_discount))) DESC"
+                            },
+                            "system_peak_buffer_memory": 0,
+                            "cumulative_rows_scanned": 76805,
+                            "cpu_time": 0.001714757,
+                            "operator_name": "ORDER_BY",
+                            "cumulative_cardinality": 60869,
+                            "operator_cardinality": 5,
+                            "children": [
+                                {
+                                    "cumulative_cardinality": 60864,
+                                    "operator_cardinality": 5,
+                                    "cumulative_rows_scanned": 76805,
+                                    "operator_name": "PROJECTION",
+                                    "cpu_time": 0.0015828399999999999,
+                                    "operator_rows_scanned": 0,
+                                    "system_peak_buffer_memory": 0,
+                                    "extra_info": {
+                                        "Projections": [
+                                            "__internal_compress_string_uhugeint(#0)",
+                                            "#1"
+                                        ],
+                                        "Estimated Cardinality": "1165"
+                                    },
+                                    "operator_timing": 0.0000012499999999999999,
+                                    "system_peak_temp_dir_size": 0,
+                                    "result_set_size": 160,
+                                    "operator_type": "PROJECTION",
+                                    "children": [
+                                        {
+                                            "system_peak_temp_dir_size": 0,
+                                            "result_set_size": 160,
+                                            "operator_type": "PROJECTION",
+                                            "operator_timing": 0.0000020830000000000002,
+                                            "operator_rows_scanned": 0,
+                                            "extra_info": {
+                                                "Projections": [
+                                                    "__internal_decompress_string(#0)",
+                                                    "#1"
+                                                ],
+                                                "Estimated Cardinality": "1165"
+                                            },
+                                            "system_peak_buffer_memory": 0,
+                                            "cumulative_rows_scanned": 76805,
+                                            "cpu_time": 0.00158159,
+                                            "operator_name": "PROJECTION",
+                                            "cumulative_cardinality": 60859,
+                                            "operator_cardinality": 5,
+                                            "children": [
+                                                {
+                                                    "cumulative_cardinality": 60854,
+                                                    "operator_cardinality": 5,
+                                                    "cumulative_rows_scanned": 76805,
+                                                    "operator_name": "HASH_GROUP_BY",
+                                                    "cpu_time": 0.001579507,
+                                                    "operator_rows_scanned": 0,
+                                                    "system_peak_buffer_memory": 0,
+                                                    "extra_info": {
+                                                        "Groups": "#0",
+                                                        "Aggregates": "sum(#1)",
+                                                        "Estimated Cardinality": "1165"
+                                                    },
+                                                    "operator_timing": 0.000444751,
+                                                    "system_peak_temp_dir_size": 0,
+                                                    "result_set_size": 160,
+                                                    "operator_type": "HASH_GROUP_BY",
+                                                    "children": [
+                                                        {
+                                                            "system_peak_temp_dir_size": 0,
+                                                            "result_set_size": 2472,
+                                                            "operator_type": "PROJECTION",
+                                                            "operator_timing": 0.000001458,
+                                                            "operator_rows_scanned": 0,
+                                                            "extra_info": {
+                                                                "Projections": [
+                                                                    "n_name",
+                                                                    "(l_extendedprice * (1.00 - l_discount))"
+                                                                ],
+                                                                "Estimated Cardinality": "3286"
+                                                            },
+                                                            "system_peak_buffer_memory": 0,
+                                                            "cumulative_rows_scanned": 76805,
+                                                            "cpu_time": 0.001134756,
+                                                            "operator_name": "PROJECTION",
+                                                            "cumulative_cardinality": 60849,
+                                                            "operator_cardinality": 103,
+                                                            "children": [
+                                                                {
+                                                                    "cumulative_cardinality": 60746,
+                                                                    "operator_cardinality": 103,
+                                                                    "cumulative_rows_scanned": 76805,
+                                                                    "operator_name": "PROJECTION",
+                                                                    "cpu_time": 0.001133298,
+                                                                    "operator_rows_scanned": 0,
+                                                                    "system_peak_buffer_memory": 0,
+                                                                    "extra_info": {
+                                                                        "Projections": [
+                                                                            "#0",
+                                                                            "#1",
+                                                                            "__internal_compress_string_uhugeint(#2)"
+                                                                        ],
+                                                                        "Estimated Cardinality": "3286"
+                                                                    },
+                                                                    "operator_timing": 0.000002375,
+                                                                    "system_peak_temp_dir_size": 0,
+                                                                    "result_set_size": 3296,
+                                                                    "operator_type": "PROJECTION",
+                                                                    "children": [
+                                                                        {
+                                                                            "system_peak_temp_dir_size": 0,
+                                                                            "result_set_size": 3296,
+                                                                            "operator_type": "HASH_JOIN",
+                                                                            "operator_timing": 0.00032579800000000003,
+                                                                            "operator_rows_scanned": 0,
+                                                                            "extra_info": {
+                                                                                "Join Type": "INNER",
+                                                                                "Conditions": [
+                                                                                    "l_orderkey = o_orderkey",
+                                                                                    "l_suppkey = s_suppkey"
+                                                                                ],
+                                                                                "Estimated Cardinality": "3286"
+                                                                            },
+                                                                            "system_peak_buffer_memory": 0,
+                                                                            "cumulative_rows_scanned": 76805,
+                                                                            "cpu_time": 0.001130923,
+                                                                            "operator_name": "HASH_JOIN",
+                                                                            "cumulative_cardinality": 60643,
+                                                                            "operator_cardinality": 103,
+                                                                            "children": [
+                                                                                {
+                                                                                    "cumulative_cardinality": 54120,
+                                                                                    "operator_cardinality": 54120,
+                                                                                    "cumulative_rows_scanned": 60175,
+                                                                                    "operator_name": "SEQ_SCAN",
+                                                                                    "cpu_time": 0.0003083729999999999,
+                                                                                    "operator_rows_scanned": 60175,
+                                                                                    "system_peak_buffer_memory": 0,
+                                                                                    "extra_info": {
+                                                                                        "Table": "db.main.lineitem",
+                                                                                        "Type": "Sequential Scan",
+                                                                                        "Projections": [
+                                                                                            "l_orderkey",
+                                                                                            "l_suppkey",
+                                                                                            "l_extendedprice",
+                                                                                            "l_discount"
+                                                                                        ],
+                                                                                        "Dynamic Filters": [
+                                                                                            "optional: l_orderkey>=66 AND optional: l_orderkey<=59845",
+                                                                                            "optional: l_suppkey>=11 AND optional: l_suppkey<=100"
+                                                                                        ],
+                                                                                        "Estimated Cardinality": "60175"
+                                                                                    },
+                                                                                    "operator_timing": 0.0003083729999999999,
+                                                                                    "system_peak_temp_dir_size": 0,
+                                                                                    "result_set_size": 1731840,
+                                                                                    "operator_type": "TABLE_SCAN",
+                                                                                    "children": []
+                                                                                },
+                                                                                {
+                                                                                    "cumulative_cardinality": 6420,
+                                                                                    "operator_cardinality": 2399,
+                                                                                    "cumulative_rows_scanned": 16630,
+                                                                                    "operator_name": "HASH_JOIN",
+                                                                                    "cpu_time": 0.000496752,
+                                                                                    "operator_rows_scanned": 0,
+                                                                                    "system_peak_buffer_memory": 0,
+                                                                                    "extra_info": {
+                                                                                        "Join Type": "INNER",
+                                                                                        "Conditions": "c_nationkey = s_nationkey",
+                                                                                        "Estimated Cardinality": "2218"
+                                                                                    },
+                                                                                    "operator_timing": 0.00008279199999999998,
+                                                                                    "system_peak_temp_dir_size": 0,
+                                                                                    "result_set_size": 76768,
+                                                                                    "operator_type": "HASH_JOIN",
+                                                                                    "children": [
+                                                                                        {
+                                                                                            "system_peak_temp_dir_size": 0,
+                                                                                            "result_set_size": 12712,
+                                                                                            "operator_type": "HASH_JOIN",
+                                                                                            "operator_timing": 0.000047835999999999994,
+                                                                                            "operator_rows_scanned": 0,
+                                                                                            "extra_info": {
+                                                                                                "Join Type": "INNER",
+                                                                                                "Conditions": "o_custkey = c_custkey",
+                                                                                                "Estimated Cardinality": "576"
+                                                                                            },
+                                                                                            "system_peak_buffer_memory": 0,
+                                                                                            "cumulative_rows_scanned": 16530,
+                                                                                            "cpu_time": 0.000354501,
+                                                                                            "operator_name": "HASH_JOIN",
+                                                                                            "cumulative_cardinality": 3921,
+                                                                                            "operator_cardinality": 454,
+                                                                                            "children": [
+                                                                                                {
+                                                                                                    "cumulative_cardinality": 2283,
+                                                                                                    "operator_cardinality": 2283,
+                                                                                                    "cumulative_rows_scanned": 15000,
+                                                                                                    "operator_name": "SEQ_SCAN",
+                                                                                                    "cpu_time": 0.000102959,
+                                                                                                    "operator_rows_scanned": 15000,
+                                                                                                    "system_peak_buffer_memory": 0,
+                                                                                                    "extra_info": {
+                                                                                                        "Table": "db.main.orders",
+                                                                                                        "Type": "Sequential Scan",
+                                                                                                        "Projections": [
+                                                                                                            "o_custkey",
+                                                                                                            "o_orderkey"
+                                                                                                        ],
+                                                                                                        "Filters": "o_orderdate>='1994-01-01'::DATE AND o_orderdate<'1995-01-01'::DATE",
+                                                                                                        "Dynamic Filters": "optional: o_custkey>=7 AND optional: o_custkey<=1489",
+                                                                                                        "Estimated Cardinality": "3000"
+                                                                                                    },
+                                                                                                    "operator_timing": 0.000102959,
+                                                                                                    "system_peak_temp_dir_size": 0,
+                                                                                                    "result_set_size": 36528,
+                                                                                                    "operator_type": "TABLE_SCAN",
+                                                                                                    "children": []
+                                                                                                },
+                                                                                                {
+                                                                                                    "cumulative_cardinality": 1184,
+                                                                                                    "operator_cardinality": 309,
+                                                                                                    "cumulative_rows_scanned": 1530,
+                                                                                                    "operator_name": "HASH_JOIN",
+                                                                                                    "cpu_time": 0.000203706,
+                                                                                                    "operator_rows_scanned": 0,
+                                                                                                    "system_peak_buffer_memory": 0,
+                                                                                                    "extra_info": {
+                                                                                                        "Join Type": "INNER",
+                                                                                                        "Conditions": "c_nationkey = n_nationkey",
+                                                                                                        "Estimated Cardinality": "288"
+                                                                                                    },
+                                                                                                    "operator_timing": 0.000013790999999999999,
+                                                                                                    "system_peak_temp_dir_size": 0,
+                                                                                                    "result_set_size": 8652,
+                                                                                                    "operator_type": "HASH_JOIN",
+                                                                                                    "children": [
+                                                                                                        {
+                                                                                                            "system_peak_temp_dir_size": 0,
+                                                                                                            "result_set_size": 10368,
+                                                                                                            "operator_type": "TABLE_SCAN",
+                                                                                                            "operator_timing": 0.000046083000000000006,
+                                                                                                            "operator_rows_scanned": 1500,
+                                                                                                            "extra_info": {
+                                                                                                                "Table": "db.main.customer",
+                                                                                                                "Type": "Sequential Scan",
+                                                                                                                "Projections": [
+                                                                                                                    "c_custkey",
+                                                                                                                    "c_nationkey"
+                                                                                                                ],
+                                                                                                                "Filters": "c_custkey<=1499",
+                                                                                                                "Dynamic Filters": "optional: c_nationkey IN (8, 9, 12, 18, 21) AND optional: c_nationkey>=8 AND optional: c_nationkey<=21",
+                                                                                                                "Estimated Cardinality": "1500"
+                                                                                                            },
+                                                                                                            "system_peak_buffer_memory": 0,
+                                                                                                            "cumulative_rows_scanned": 1500,
+                                                                                                            "cpu_time": 0.000046083000000000006,
+                                                                                                            "operator_name": "SEQ_SCAN",
+                                                                                                            "cumulative_cardinality": 864,
+                                                                                                            "operator_cardinality": 864,
+                                                                                                            "children": []
+                                                                                                        },
+                                                                                                        {
+                                                                                                            "system_peak_temp_dir_size": 0,
+                                                                                                            "result_set_size": 120,
+                                                                                                            "operator_type": "HASH_JOIN",
+                                                                                                            "operator_timing": 0.00005353999999999999,
+                                                                                                            "operator_rows_scanned": 0,
+                                                                                                            "extra_info": {
+                                                                                                                "Join Type": "INNER",
+                                                                                                                "Conditions": "n_regionkey = r_regionkey",
+                                                                                                                "Estimated Cardinality": "5"
+                                                                                                            },
+                                                                                                            "system_peak_buffer_memory": 0,
+                                                                                                            "cumulative_rows_scanned": 30,
+                                                                                                            "cpu_time": 0.000143832,
+                                                                                                            "operator_name": "HASH_JOIN",
+                                                                                                            "cumulative_cardinality": 11,
+                                                                                                            "operator_cardinality": 5,
+                                                                                                            "children": [
+                                                                                                                {
+                                                                                                                    "cumulative_cardinality": 5,
+                                                                                                                    "operator_cardinality": 5,
+                                                                                                                    "cumulative_rows_scanned": 25,
+                                                                                                                    "operator_name": "SEQ_SCAN",
+                                                                                                                    "cpu_time": 0.00004175,
+                                                                                                                    "operator_rows_scanned": 25,
+                                                                                                                    "system_peak_buffer_memory": 0,
+                                                                                                                    "extra_info": {
+                                                                                                                        "Table": "db.main.nation",
+                                                                                                                        "Type": "Sequential Scan",
+                                                                                                                        "Projections": [
+                                                                                                                            "n_nationkey",
+                                                                                                                            "n_regionkey",
+                                                                                                                            "n_name"
+                                                                                                                        ],
+                                                                                                                        "Dynamic Filters": "n_regionkey=2",
+                                                                                                                        "Estimated Cardinality": "25"
+                                                                                                                    },
+                                                                                                                    "operator_timing": 0.00004175,
+                                                                                                                    "system_peak_temp_dir_size": 0,
+                                                                                                                    "result_set_size": 120,
+                                                                                                                    "operator_type": "TABLE_SCAN",
+                                                                                                                    "children": []
+                                                                                                                },
+                                                                                                                {
+                                                                                                                    "cumulative_cardinality": 1,
+                                                                                                                    "operator_cardinality": 1,
+                                                                                                                    "cumulative_rows_scanned": 5,
+                                                                                                                    "operator_name": "SEQ_SCAN",
+                                                                                                                    "cpu_time": 0.000048542000000000004,
+                                                                                                                    "operator_rows_scanned": 5,
+                                                                                                                    "system_peak_buffer_memory": 0,
+                                                                                                                    "extra_info": {
+                                                                                                                        "Table": "db.main.region",
+                                                                                                                        "Type": "Sequential Scan",
+                                                                                                                        "Projections": "r_regionkey",
+                                                                                                                        "Filters": "r_name='ASIA'",
+                                                                                                                        "Estimated Cardinality": "1"
+                                                                                                                    },
+                                                                                                                    "operator_timing": 0.000048542000000000004,
+                                                                                                                    "system_peak_temp_dir_size": 0,
+                                                                                                                    "result_set_size": 4,
+                                                                                                                    "operator_type": "TABLE_SCAN",
+                                                                                                                    "children": []
+                                                                                                                }
+                                                                                                            ]
+                                                                                                        }
+                                                                                                    ]
+                                                                                                }
+                                                                                            ]
+                                                                                        },
+                                                                                        {
+                                                                                            "system_peak_temp_dir_size": 0,
+                                                                                            "result_set_size": 1200,
+                                                                                            "operator_type": "TABLE_SCAN",
+                                                                                            "operator_timing": 0.000059459,
+                                                                                            "operator_rows_scanned": 100,
+                                                                                            "extra_info": {
+                                                                                                "Table": "db.main.supplier",
+                                                                                                "Type": "Sequential Scan",
+                                                                                                "Projections": [
+                                                                                                    "s_suppkey",
+                                                                                                    "s_nationkey"
+                                                                                                ],
+                                                                                                "Estimated Cardinality": "100"
+                                                                                            },
+                                                                                            "system_peak_buffer_memory": 0,
+                                                                                            "cumulative_rows_scanned": 100,
+                                                                                            "cpu_time": 0.000059459,
+                                                                                            "operator_name": "SEQ_SCAN",
+                                                                                            "cumulative_cardinality": 100,
+                                                                                            "operator_cardinality": 100,
+                                                                                            "children": []
+                                                                                        }
+                                                                                    ]
+                                                                                }
+                                                                            ]
+                                                                        }
+                                                                    ]
+                                                                }
+                                                            ]
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

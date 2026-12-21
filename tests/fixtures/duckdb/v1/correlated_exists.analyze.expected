@@ -1,0 +1,10 @@
+@8 Join: LeftSemi on=[a@0 IS NOT DISTINCT FROM a] [est=200 rows=366] <- LEFT_DELIM_JOIN, HASH_JOIN, COLUMN_DATA_SCAN(elided)
+  @1 Cte [est=1000 rows=1000] <- synthesized from LEFT_DELIM_JOIN
+    @0 Scan: table db.main.t [a, b] [est=1000 rows=1000] <- SEQ_SCAN
+  @7 Projection: #0 [est=632 rows=366] <- PROJECTION
+    @6 Filter: (c + CAST(a AS Float64)) > 400.0 [est=632 rows=366] <- FILTER
+      @5 Join: Inner on=[a@0 = a@0] [est=632 rows=500] <- HASH_JOIN
+        @4 InexactFilter: (a@0 >= 0) AND (a@0 <= 999) [est=1000 rows=500] <- synthesized from SEQ_SCAN
+          @3 Scan: table db.main.u [a, c] [est=? rows=?] <- SEQ_SCAN (expanded)
+        @2 Aggregate: group_by=[a@0] aggregates=[] [est=632 rows=1000] <- HASH_GROUP_BY, DELIM_SCAN(elided)
+          @1 (shared)

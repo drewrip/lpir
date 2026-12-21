@@ -1,0 +1,188 @@
+{
+    "total_memory_allocated": 2883584,
+    "total_bytes_written": 0,
+    "total_bytes_read": 262144,
+    "system_peak_temp_dir_size": 0,
+    "system_peak_buffer_memory": 5013504,
+    "rows_returned": 0,
+    "result_set_size": 0,
+    "latency": 0.000897458,
+    "wal_replay_entry_count": 0,
+    "extra_info": {},
+    "commit_local_storage_latency": 0.0,
+    "attach_load_storage_latency": 0.0,
+    "query_name": "EXPLAIN (ANALYZE, FORMAT JSON) SELECT * FROM t ORDER BY a DESC LIMIT 10 OFFSET 3",
+    "cpu_time": 0.00019633200000000002,
+    "checkpoint_latency": 0.0,
+    "cumulative_cardinality": 1060,
+    "waiting_to_attach_latency": 0.0,
+    "write_to_wal_latency": 0.0,
+    "attach_replay_wal_latency": 0.0,
+    "blocked_thread_time": 0.0,
+    "cumulative_rows_scanned": 2000,
+    "children": [
+        {
+            "system_peak_temp_dir_size": 0,
+            "result_set_size": 0,
+            "operator_type": "EXPLAIN_ANALYZE",
+            "operator_timing": 1.25e-7,
+            "operator_rows_scanned": 0,
+            "extra_info": {},
+            "system_peak_buffer_memory": 0,
+            "cumulative_rows_scanned": 2000,
+            "cpu_time": 0.00019633200000000002,
+            "operator_name": "EXPLAIN_ANALYZE",
+            "cumulative_cardinality": 1060,
+            "operator_cardinality": 0,
+            "children": [
+                {
+                    "cumulative_cardinality": 1060,
+                    "operator_cardinality": 10,
+                    "cumulative_rows_scanned": 2000,
+                    "operator_name": "PROJECTION",
+                    "cpu_time": 0.00019620700000000003,
+                    "operator_rows_scanned": 0,
+                    "system_peak_buffer_memory": 0,
+                    "extra_info": {
+                        "Projections": [
+                            "__internal_decompress_integral_integer(#0, 0)",
+                            "__internal_decompress_string(#1)"
+                        ],
+                        "Estimated Cardinality": "0"
+                    },
+                    "operator_timing": 0.000002541,
+                    "system_peak_temp_dir_size": 0,
+                    "result_set_size": 200,
+                    "operator_type": "PROJECTION",
+                    "children": [
+                        {
+                            "system_peak_temp_dir_size": 0,
+                            "result_set_size": 60,
+                            "operator_type": "ORDER_BY",
+                            "operator_timing": 0.000027208,
+                            "operator_rows_scanned": 0,
+                            "extra_info": {
+                                "Order By": "db.main.t.a DESC"
+                            },
+                            "system_peak_buffer_memory": 0,
+                            "cumulative_rows_scanned": 2000,
+                            "cpu_time": 0.00019366600000000003,
+                            "operator_name": "ORDER_BY",
+                            "cumulative_cardinality": 1050,
+                            "operator_cardinality": 10,
+                            "children": [
+                                {
+                                    "cumulative_cardinality": 1040,
+                                    "operator_cardinality": 10,
+                                    "cumulative_rows_scanned": 2000,
+                                    "operator_name": "PROJECTION",
+                                    "cpu_time": 0.00016645800000000002,
+                                    "operator_rows_scanned": 0,
+                                    "system_peak_buffer_memory": 0,
+                                    "extra_info": {
+                                        "Projections": [
+                                            "__internal_compress_integral_usmallint(#0, 0)",
+                                            "__internal_compress_string_uinteger(#1)"
+                                        ],
+                                        "Estimated Cardinality": "0"
+                                    },
+                                    "operator_timing": 0.000002042,
+                                    "system_peak_temp_dir_size": 0,
+                                    "result_set_size": 60,
+                                    "operator_type": "PROJECTION",
+                                    "children": [
+                                        {
+                                            "system_peak_temp_dir_size": 0,
+                                            "result_set_size": 200,
+                                            "operator_type": "HASH_JOIN",
+                                            "operator_timing": 0.00005875,
+                                            "operator_rows_scanned": 0,
+                                            "extra_info": {
+                                                "Join Type": "SEMI",
+                                                "Conditions": "rowid = rowid",
+                                                "Estimated Cardinality": "0"
+                                            },
+                                            "system_peak_buffer_memory": 0,
+                                            "cumulative_rows_scanned": 2000,
+                                            "cpu_time": 0.00016441600000000002,
+                                            "operator_name": "HASH_JOIN",
+                                            "cumulative_cardinality": 1030,
+                                            "operator_cardinality": 10,
+                                            "children": [
+                                                {
+                                                    "cumulative_cardinality": 10,
+                                                    "operator_cardinality": 10,
+                                                    "cumulative_rows_scanned": 1000,
+                                                    "operator_name": "SEQ_SCAN",
+                                                    "cpu_time": 0.0000175,
+                                                    "operator_rows_scanned": 1000,
+                                                    "system_peak_buffer_memory": 0,
+                                                    "extra_info": {
+                                                        "Table": "db.main.t",
+                                                        "Type": "Sequential Scan",
+                                                        "Projections": [
+                                                            "a",
+                                                            "b"
+                                                        ],
+                                                        "Dynamic Filters": "",
+                                                        "Estimated Cardinality": "1000"
+                                                    },
+                                                    "operator_timing": 0.0000175,
+                                                    "system_peak_temp_dir_size": 0,
+                                                    "result_set_size": 280,
+                                                    "operator_type": "TABLE_SCAN",
+                                                    "children": []
+                                                },
+                                                {
+                                                    "cumulative_cardinality": 1010,
+                                                    "operator_cardinality": 10,
+                                                    "cumulative_rows_scanned": 1000,
+                                                    "operator_name": "TOP_N",
+                                                    "cpu_time": 0.00008816600000000001,
+                                                    "operator_rows_scanned": 0,
+                                                    "system_peak_buffer_memory": 0,
+                                                    "extra_info": {
+                                                        "Top": "10",
+                                                        "Offset": "3",
+                                                        "Order By": "db.main.t.a DESC"
+                                                    },
+                                                    "operator_timing": 0.000044041,
+                                                    "system_peak_temp_dir_size": 0,
+                                                    "result_set_size": 120,
+                                                    "operator_type": "TOP_N",
+                                                    "children": [
+                                                        {
+                                                            "system_peak_temp_dir_size": 0,
+                                                            "result_set_size": 12000,
+                                                            "operator_type": "TABLE_SCAN",
+                                                            "operator_timing": 0.000044125,
+                                                            "operator_rows_scanned": 1000,
+                                                            "extra_info": {
+                                                                "Table": "db.main.t",
+                                                                "Type": "Sequential Scan",
+                                                                "Projections": "a",
+                                                                "Filters": "optional: Dynamic Filter (a)",
+                                                                "Estimated Cardinality": "1000"
+                                                            },
+                                                            "system_peak_buffer_memory": 0,
+                                                            "cumulative_rows_scanned": 1000,
+                                                            "cpu_time": 0.000044125,
+                                                            "operator_name": "SEQ_SCAN",
+                                                            "cumulative_cardinality": 1000,
+                                                            "operator_cardinality": 1000,
+                                                            "children": []
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

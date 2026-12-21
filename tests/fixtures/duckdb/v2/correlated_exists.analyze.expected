@@ -1,0 +1,14 @@
+@12 Projection: #0, #1 [est=200 rows=366] <- PROJECTION
+  @11 Filter: SUBQUERY [est=200 rows=366] <- FILTER
+    @10 Join: Mark on=[a@0 IS NOT DISTINCT FROM a] [est=1000 rows=1000] <- HASH_JOIN
+      @1 Cte: __duckdb_delim_18 [est=1000 rows=1000] <- CTE, CTE_SCAN(elided), CTE_SCAN(elided)
+        @0 Scan: table db.main.t [a, b] [est=1000 rows=1000] <- SEQ_SCAN
+      @9 Projection: a [est=100 rows=366] <- PROJECTION
+        @8 Join: Inner on=[a@0 = a] filter=["((c + CAST(a AS DOUBLE)) > 400.0)"] [est=100 rows=366] <- HASH_JOIN
+          @3 InexactFilter: "a IN PRF(a)" [est=1000 rows=500] <- synthesized from SEQ_SCAN
+            @2 Scan: table db.main.u [a, c] filters=[a@0 <= 999] [est=? rows=?] <- SEQ_SCAN (expanded)
+          @7 Projection: CAST(#[0.0]@0 AS Int32) [est=500 rows=1000] <- PROJECTION
+            @6 Aggregate: group_by=[#[0.0]@0] aggregates=[] [est=500 rows=1000] <- PERFECT_HASH_GROUP_BY
+              @5 Projection: "#[0.0]" [est=1000 rows=1000] <- PROJECTION
+                @4 Projection: CAST(a@0 AS Int16), b@1 [est=1000 rows=1000] <- PROJECTION
+                  @1 (shared)

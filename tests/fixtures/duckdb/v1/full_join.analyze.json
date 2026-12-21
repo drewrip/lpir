@@ -1,0 +1,107 @@
+{
+    "total_memory_allocated": 4194304,
+    "total_bytes_written": 0,
+    "total_bytes_read": 524288,
+    "system_peak_temp_dir_size": 0,
+    "system_peak_buffer_memory": 5390336,
+    "rows_returned": 0,
+    "result_set_size": 0,
+    "latency": 0.000624958,
+    "wal_replay_entry_count": 0,
+    "extra_info": {},
+    "commit_local_storage_latency": 0.0,
+    "attach_load_storage_latency": 0.0,
+    "query_name": "EXPLAIN (ANALYZE, FORMAT JSON) SELECT * FROM t FULL JOIN u ON t.a = u.a",
+    "cpu_time": 0.00018429200000000004,
+    "checkpoint_latency": 0.0,
+    "cumulative_cardinality": 3500,
+    "waiting_to_attach_latency": 0.0,
+    "write_to_wal_latency": 0.0,
+    "attach_replay_wal_latency": 0.0,
+    "blocked_thread_time": 0.0,
+    "cumulative_rows_scanned": 2000,
+    "children": [
+        {
+            "system_peak_temp_dir_size": 0,
+            "result_set_size": 0,
+            "operator_type": "EXPLAIN_ANALYZE",
+            "operator_timing": 2.5e-7,
+            "operator_rows_scanned": 0,
+            "extra_info": {},
+            "system_peak_buffer_memory": 0,
+            "cumulative_rows_scanned": 2000,
+            "cpu_time": 0.00018429200000000004,
+            "operator_name": "EXPLAIN_ANALYZE",
+            "cumulative_cardinality": 3500,
+            "operator_cardinality": 0,
+            "children": [
+                {
+                    "cumulative_cardinality": 3500,
+                    "operator_cardinality": 1500,
+                    "cumulative_rows_scanned": 2000,
+                    "operator_name": "HASH_JOIN",
+                    "cpu_time": 0.00018404200000000004,
+                    "operator_rows_scanned": 0,
+                    "system_peak_buffer_memory": 0,
+                    "extra_info": {
+                        "Join Type": "FULL",
+                        "Conditions": "a = a",
+                        "Estimated Cardinality": "1000"
+                    },
+                    "operator_timing": 0.00009941700000000001,
+                    "system_peak_temp_dir_size": 0,
+                    "result_set_size": 48000,
+                    "operator_type": "HASH_JOIN",
+                    "children": [
+                        {
+                            "system_peak_temp_dir_size": 0,
+                            "result_set_size": 20000,
+                            "operator_type": "TABLE_SCAN",
+                            "operator_timing": 0.000040916,
+                            "operator_rows_scanned": 1000,
+                            "extra_info": {
+                                "Table": "db.main.t",
+                                "Type": "Sequential Scan",
+                                "Projections": [
+                                    "a",
+                                    "b"
+                                ],
+                                "Estimated Cardinality": "1000"
+                            },
+                            "system_peak_buffer_memory": 0,
+                            "cumulative_rows_scanned": 1000,
+                            "cpu_time": 0.000040916,
+                            "operator_name": "SEQ_SCAN",
+                            "cumulative_cardinality": 1000,
+                            "operator_cardinality": 1000,
+                            "children": []
+                        },
+                        {
+                            "system_peak_temp_dir_size": 0,
+                            "result_set_size": 12000,
+                            "operator_type": "TABLE_SCAN",
+                            "operator_timing": 0.000043709000000000005,
+                            "operator_rows_scanned": 1000,
+                            "extra_info": {
+                                "Table": "db.main.u",
+                                "Type": "Sequential Scan",
+                                "Projections": [
+                                    "a",
+                                    "c"
+                                ],
+                                "Estimated Cardinality": "1000"
+                            },
+                            "system_peak_buffer_memory": 0,
+                            "cumulative_rows_scanned": 1000,
+                            "cpu_time": 0.000043709000000000005,
+                            "operator_name": "SEQ_SCAN",
+                            "cumulative_cardinality": 1000,
+                            "operator_cardinality": 1000,
+                            "children": []
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

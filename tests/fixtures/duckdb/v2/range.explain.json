@@ -1,0 +1,10 @@
+[
+    {
+        "name": "RANGE",
+        "children": [],
+        "extra_info": {
+            "Function": "RANGE",
+            "Estimated Cardinality": "10"
+        }
+    }
+]

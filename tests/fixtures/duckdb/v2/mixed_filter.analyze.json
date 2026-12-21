@@ -1,0 +1,141 @@
+{
+    "io": {
+        "total_bytes_read": 262144,
+        "total_bytes_written": 0,
+        "total_read_operations": 1,
+        "total_read_time": 0.000015,
+        "total_write_operations": 0,
+        "total_write_time": 0.0
+    },
+    "operator": [
+        {
+            "extra_info": {},
+            "intermediate_rows": 0,
+            "intermediate_size_bytes": 0,
+            "name": "RESULT_COLLECTOR",
+            "timing": 0.0,
+            "type": "RESULT_COLLECTOR",
+            "children": [
+                {
+                    "extra_info": {},
+                    "intermediate_rows": 0,
+                    "intermediate_size_bytes": 0,
+                    "name": "EXPLAIN_ANALYZE",
+                    "timing": 1.66e-7,
+                    "type": "EXPLAIN_ANALYZE",
+                    "children": [
+                        {
+                            "extra_info": {
+                                "Expression": "((a = 5) OR (a = 7) OR (a = 9) OR (a = 11))",
+                                "Estimated Cardinality": "40"
+                            },
+                            "intermediate_rows": 4,
+                            "intermediate_size_bytes": 80,
+                            "name": "FILTER",
+                            "timing": 0.000013042,
+                            "type": "FILTER",
+                            "children": [
+                                {
+                                    "extra_info": {
+                                        "Table": "db.main.t",
+                                        "Type": "Sequential Scan",
+                                        "Projections": [
+                                            "a",
+                                            "b"
+                                        ],
+                                        "Filters": "((a > 3) AND optional: (a IN (5, 7, 9, 11)))",
+                                        "Estimated Cardinality": "200"
+                                    },
+                                    "intermediate_rows": 996,
+                                    "intermediate_size_bytes": 19920,
+                                    "name": "SEQ_SCAN",
+                                    "row_groups_scanned": 1,
+                                    "rows_scanned": 1000,
+                                    "timing": 0.000056209000000000003,
+                                    "total_row_groups_to_scan": 1,
+                                    "type": "TABLE_SCAN"
+                                }
+                            ]
+                        }
+                    ]
+                }
+            ]
+        }
+    ],
+    "optimizer": {
+        "aggregate_function_rewriter": 0.000001875,
+        "aggregate_reuse": 7.92e-7,
+        "build_side_probe_side": 5e-7,
+        "column_lifetime": 0.000001292,
+        "common_aggregate": 1.25e-7,
+        "common_subexpressions": 3.75e-7,
+        "common_subplan": 0.00000175,
+        "cte_filter_pusher": 1.67e-7,
+        "cte_inlining": 1.67e-7,
+        "deliminator": 2.5e-7,
+        "duplicate_groups": 7.5e-7,
+        "empty_result_pullup": 1.25e-7,
+        "expression_rewriter": 0.000023625,
+        "filter_pullup": 2.5e-7,
+        "filter_pushdown": 0.000018709,
+        "grouping_sets": 3.75e-7,
+        "in_clause": 0.0000045,
+        "join_elimination": 4.17e-7,
+        "join_filter_pushdown": 3.34e-7,
+        "join_order": 0.000020458,
+        "late_materialization": 2.5e-7,
+        "limit_pushdown": 8.4e-8,
+        "outer_join_simplification": 0.000001417,
+        "partial_aggregate_pushdown": 4.17e-7,
+        "partitioned_execution": 1.67e-7,
+        "projection_placement": 0.000001125,
+        "projection_pullup": 8.75e-7,
+        "redundant_order_keys": 5.41e-7,
+        "regex_range": 2.08e-7,
+        "reorder_filter": 0.000002375,
+        "row_group_pruner": 8.3e-8,
+        "row_number_rewriter": 1.25e-7,
+        "sampling_pushdown": 8.3e-8,
+        "scalar_fn_pushdown": 8.4e-8,
+        "self_join_aggregate": 1.67e-7,
+        "statistics_propagation": 0.000010791,
+        "top_n": 1.25e-7,
+        "top_n_window_elimination": 5.41e-7,
+        "total_time": 0.000126416,
+        "type_pushdown": 1.67e-7,
+        "unnest_rewriter": 1.25e-7,
+        "unused_columns": 0.000006667,
+        "window_self_join": 1.25e-7
+    },
+    "parser": {
+        "total_time": 0.000061125
+    },
+    "physical_planner": {
+        "column_binding": 9.58e-7,
+        "create_plan": 0.000005375,
+        "resolve_types": 1.25e-7,
+        "total_time": 0.000007959
+    },
+    "planner": {
+        "binding_time": 0.000042166,
+        "total_time": 0.000063958
+    },
+    "query": {
+        "cpu_time": 0.000069417,
+        "sql": "EXPLAIN (ANALYZE, FORMAT JSON) SELECT * FROM t WHERE a > 3 AND a IN (5, 7, 9, 11)",
+        "total_intermediate_rows": 1000,
+        "total_intermediate_size_bytes": 20000,
+        "total_row_groups_scanned": 1,
+        "total_row_groups_to_scan": 1,
+        "total_rows_scanned": 1000,
+        "total_time": 0.001312958
+    },
+    "system": {
+        "blocked_thread_time": 0.0,
+        "peak_buffer_memory": 557056,
+        "peak_streaming_buffer_size": 0,
+        "peak_temp_dir_size": 0,
+        "total_bytes_spilled": 0,
+        "total_memory_allocated": 0
+    }
+}

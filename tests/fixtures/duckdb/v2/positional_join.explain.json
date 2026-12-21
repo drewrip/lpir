@@ -1,0 +1,34 @@
+[
+    {
+        "name": "POSITIONAL_SCAN",
+        "children": [
+            {
+                "name": "SEQ_SCAN",
+                "children": [],
+                "extra_info": {
+                    "Table": "db.main.t",
+                    "Type": "Sequential Scan",
+                    "Projections": [
+                        "a",
+                        "b"
+                    ],
+                    "Estimated Cardinality": "0"
+                }
+            },
+            {
+                "name": "SEQ_SCAN",
+                "children": [],
+                "extra_info": {
+                    "Table": "db.main.u",
+                    "Type": "Sequential Scan",
+                    "Projections": [
+                        "a",
+                        "c"
+                    ],
+                    "Estimated Cardinality": "0"
+                }
+            }
+        ],
+        "extra_info": {}
+    }
+]

@@ -1,0 +1,160 @@
+[
+    {
+        "name": "CTE",
+        "children": [
+            {
+                "name": "SEQ_SCAN",
+                "children": [],
+                "extra_info": {
+                    "Table": "db.main.t",
+                    "Type": "Sequential Scan",
+                    "Projections": [
+                        "a",
+                        "b"
+                    ],
+                    "Estimated Cardinality": "1000"
+                }
+            },
+            {
+                "name": "UNION",
+                "children": [
+                    {
+                        "name": "PROJECTION",
+                        "children": [
+                            {
+                                "name": "PROJECTION",
+                                "children": [
+                                    {
+                                        "name": "PERFECT_HASH_GROUP_BY",
+                                        "children": [
+                                            {
+                                                "name": "PROJECTION",
+                                                "children": [
+                                                    {
+                                                        "name": "PROJECTION",
+                                                        "children": [
+                                                            {
+                                                                "name": "CTE_SCAN",
+                                                                "children": [],
+                                                                "extra_info": {
+                                                                    "CTE Index": "7",
+                                                                    "Estimated Cardinality": "1000"
+                                                                }
+                                                            }
+                                                        ],
+                                                        "extra_info": {
+                                                            "Projections": [
+                                                                "CAST(#0 AS SMALLINT)",
+                                                                "#1"
+                                                            ],
+                                                            "Estimated Cardinality": "1000"
+                                                        }
+                                                    }
+                                                ],
+                                                "extra_info": {
+                                                    "Projections": "a",
+                                                    "Estimated Cardinality": "1000"
+                                                }
+                                            }
+                                        ],
+                                        "extra_info": {
+                                            "Groups": "#0",
+                                            "Aggregates": "count_star()",
+                                            "Estimated Cardinality": "500"
+                                        }
+                                    }
+                                ],
+                                "extra_info": {
+                                    "Projections": [
+                                        "CAST(#0 AS INTEGER)",
+                                        "#1"
+                                    ],
+                                    "Estimated Cardinality": "500"
+                                }
+                            }
+                        ],
+                        "extra_info": {
+                            "Projections": [
+                                "#0",
+                                "NULL::VARCHAR",
+                                "#1"
+                            ],
+                            "Estimated Cardinality": "500"
+                        }
+                    },
+                    {
+                        "name": "PROJECTION",
+                        "children": [
+                            {
+                                "name": "PROJECTION",
+                                "children": [
+                                    {
+                                        "name": "HASH_GROUP_BY",
+                                        "children": [
+                                            {
+                                                "name": "PROJECTION",
+                                                "children": [
+                                                    {
+                                                        "name": "PROJECTION",
+                                                        "children": [
+                                                            {
+                                                                "name": "CTE_SCAN",
+                                                                "children": [],
+                                                                "extra_info": {
+                                                                    "CTE Index": "7",
+                                                                    "Estimated Cardinality": "1000"
+                                                                }
+                                                            }
+                                                        ],
+                                                        "extra_info": {
+                                                            "Projections": [
+                                                                "#0",
+                                                                "__internal_compress_string_uinteger(#1)"
+                                                            ],
+                                                            "Estimated Cardinality": "1000"
+                                                        }
+                                                    }
+                                                ],
+                                                "extra_info": {
+                                                    "Projections": "b",
+                                                    "Estimated Cardinality": "1000"
+                                                }
+                                            }
+                                        ],
+                                        "extra_info": {
+                                            "Groups": "#0",
+                                            "Aggregates": "count_star()",
+                                            "Estimated Cardinality": "500"
+                                        }
+                                    }
+                                ],
+                                "extra_info": {
+                                    "Projections": [
+                                        "__internal_decompress_string(#0)",
+                                        "#1"
+                                    ],
+                                    "Estimated Cardinality": "500"
+                                }
+                            }
+                        ],
+                        "extra_info": {
+                            "Projections": [
+                                "NULL::INTEGER",
+                                "#0",
+                                "#1"
+                            ],
+                            "Estimated Cardinality": "500"
+                        }
+                    }
+                ],
+                "extra_info": {}
+            }
+        ],
+        "extra_info": {
+            "CTE Name": "__grouping_sets_input_cte_7",
+            "Table Index": "7",
+            "Execution Mode": "PIPELINE_DEPENDENT",
+            "Estimated Cardinality": "1000"
+        }
+    }
+]

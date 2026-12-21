@@ -1,0 +1,37 @@
+[
+    {
+        "name": "PROJECTION",
+        "children": [
+            {
+                "name": "WINDOW",
+                "children": [
+                    {
+                        "name": "SEQ_SCAN",
+                        "children": [],
+                        "extra_info": {
+                            "Table": "db.main.t",
+                            "Type": "Sequential Scan",
+                            "Projections": [
+                                "a",
+                                "b"
+                            ],
+                            "Estimated Cardinality": "1000"
+                        }
+                    }
+                ],
+                "extra_info": {
+                    "Projections": "row_number() OVER (PARTITION BY b ORDER BY a ASC NULLS LAST)",
+                    "Estimated Cardinality": "1000"
+                }
+            }
+        ],
+        "extra_info": {
+            "Projections": [
+                "#0",
+                "#1",
+                "#2"
+            ],
+            "Estimated Cardinality": "1000"
+        }
+    }
+]

@@ -1,0 +1,213 @@
+[
+    {
+        "name": "TOP_N",
+        "children": [
+            {
+                "name": "PROJECTION",
+                "children": [
+                    {
+                        "name": "PROJECTION",
+                        "children": [
+                            {
+                                "name": "HASH_GROUP_BY",
+                                "children": [
+                                    {
+                                        "name": "PROJECTION",
+                                        "children": [
+                                            {
+                                                "name": "PROJECTION",
+                                                "children": [
+                                                    {
+                                                        "name": "HASH_JOIN",
+                                                        "children": [
+                                                            {
+                                                                "name": "HASH_JOIN",
+                                                                "children": [
+                                                                    {
+                                                                        "name": "SEQ_SCAN",
+                                                                        "children": [],
+                                                                        "extra_info": {
+                                                                            "Table": "db.main.orders",
+                                                                            "Type": "Sequential Scan",
+                                                                            "Projections": [
+                                                                                "o_orderkey",
+                                                                                "o_custkey",
+                                                                                "o_orderdate",
+                                                                                "o_totalprice"
+                                                                            ],
+                                                                            "Filters": "optional: Dynamic Filter (o_totalprice)",
+                                                                            "Estimated Cardinality": "15000"
+                                                                        }
+                                                                    },
+                                                                    {
+                                                                        "name": "FILTER",
+                                                                        "children": [
+                                                                            {
+                                                                                "name": "PROJECTION",
+                                                                                "children": [
+                                                                                    {
+                                                                                        "name": "HASH_GROUP_BY",
+                                                                                        "children": [
+                                                                                            {
+                                                                                                "name": "PROJECTION",
+                                                                                                "children": [
+                                                                                                    {
+                                                                                                        "name": "PROJECTION",
+                                                                                                        "children": [
+                                                                                                            {
+                                                                                                                "name": "SEQ_SCAN",
+                                                                                                                "children": [],
+                                                                                                                "extra_info": {
+                                                                                                                    "Table": "db.main.lineitem",
+                                                                                                                    "Type": "Sequential Scan",
+                                                                                                                    "Projections": [
+                                                                                                                        "l_orderkey",
+                                                                                                                        "l_quantity"
+                                                                                                                    ],
+                                                                                                                    "Estimated Cardinality": "60175"
+                                                                                                                }
+                                                                                                            }
+                                                                                                        ],
+                                                                                                        "extra_info": {
+                                                                                                            "Projections": [
+                                                                                                                "CAST(#0 AS USMALLINT)",
+                                                                                                                "#1"
+                                                                                                            ],
+                                                                                                            "Estimated Cardinality": "60175"
+                                                                                                        }
+                                                                                                    }
+                                                                                                ],
+                                                                                                "extra_info": {
+                                                                                                    "Projections": [
+                                                                                                        "l_orderkey",
+                                                                                                        "l_quantity"
+                                                                                                    ],
+                                                                                                    "Estimated Cardinality": "60175"
+                                                                                                }
+                                                                                            }
+                                                                                        ],
+                                                                                        "extra_info": {
+                                                                                            "Groups": "#0",
+                                                                                            "Aggregates": "sum(#1) EXPORT_STATE",
+                                                                                            "Estimated Cardinality": "21089"
+                                                                                        }
+                                                                                    }
+                                                                                ],
+                                                                                "extra_info": {
+                                                                                    "Projections": [
+                                                                                        "CAST(#0 AS BIGINT)",
+                                                                                        "#1"
+                                                                                    ],
+                                                                                    "Estimated Cardinality": "21089"
+                                                                                }
+                                                                            }
+                                                                        ],
+                                                                        "extra_info": {
+                                                                            "Expression": "(finalize(sum(l_quantity)) > 300.00)",
+                                                                            "Estimated Cardinality": "4217"
+                                                                        }
+                                                                    }
+                                                                ],
+                                                                "extra_info": {
+                                                                    "Join Type": "INNER",
+                                                                    "Conditions": "o_orderkey = #0",
+                                                                    "Estimated Cardinality": "2999"
+                                                                }
+                                                            },
+                                                            {
+                                                                "name": "SEQ_SCAN",
+                                                                "children": [],
+                                                                "extra_info": {
+                                                                    "Table": "db.main.customer",
+                                                                    "Type": "Sequential Scan",
+                                                                    "Projections": [
+                                                                        "c_custkey",
+                                                                        "c_name"
+                                                                    ],
+                                                                    "Filters": "(c_custkey <= 1499)",
+                                                                    "Estimated Cardinality": "1500"
+                                                                }
+                                                            }
+                                                        ],
+                                                        "extra_info": {
+                                                            "Join Type": "INNER",
+                                                            "Conditions": "o_custkey = c_custkey",
+                                                            "Estimated Cardinality": "3000"
+                                                        }
+                                                    }
+                                                ],
+                                                "extra_info": {
+                                                    "Projections": [
+                                                        "CAST(#0 AS USMALLINT)",
+                                                        "#1",
+                                                        "#2",
+                                                        "#3",
+                                                        "CAST(#4 AS SMALLINT)",
+                                                        "#5"
+                                                    ],
+                                                    "Estimated Cardinality": "3000"
+                                                }
+                                            }
+                                        ],
+                                        "extra_info": {
+                                            "Projections": [
+                                                "c_name",
+                                                "c_custkey",
+                                                "o_orderkey",
+                                                "o_orderdate",
+                                                "o_totalprice",
+                                                "#3"
+                                            ],
+                                            "Estimated Cardinality": "3000"
+                                        }
+                                    }
+                                ],
+                                "extra_info": {
+                                    "Groups": [
+                                        "#0",
+                                        "#1",
+                                        "#2",
+                                        "#3",
+                                        "#4"
+                                    ],
+                                    "Aggregates": "combine_aggr(#5)",
+                                    "Estimated Cardinality": "8560"
+                                }
+                            }
+                        ],
+                        "extra_info": {
+                            "Projections": [
+                                "#0",
+                                "CAST(#1 AS BIGINT)",
+                                "CAST(#2 AS BIGINT)",
+                                "#3",
+                                "#4",
+                                "#5"
+                            ],
+                            "Estimated Cardinality": "8560"
+                        }
+                    }
+                ],
+                "extra_info": {
+                    "Projections": [
+                        "c_name",
+                        "c_custkey",
+                        "o_orderkey",
+                        "o_orderdate",
+                        "o_totalprice",
+                        "finalize(#5)"
+                    ],
+                    "Estimated Cardinality": "8560"
+                }
+            }
+        ],
+        "extra_info": {
+            "Top": "100",
+            "Order By": [
+                "o_totalprice DESC",
+                "o_orderdate ASC"
+            ],
+            "Estimated Cardinality": "100"
+        }
+    }
+]

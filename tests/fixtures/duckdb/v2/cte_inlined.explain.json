@@ -1,0 +1,62 @@
+[
+    {
+        "name": "CTE",
+        "children": [
+            {
+                "name": "SEQ_SCAN",
+                "children": [],
+                "extra_info": {
+                    "Table": "db.main.t",
+                    "Type": "Sequential Scan",
+                    "Projections": "a",
+                    "Filters": "(a < 10)",
+                    "Estimated Cardinality": "200"
+                }
+            },
+            {
+                "name": "PROJECTION",
+                "children": [
+                    {
+                        "name": "HASH_JOIN",
+                        "children": [
+                            {
+                                "name": "CTE_SCAN",
+                                "children": [],
+                                "extra_info": {
+                                    "CTE Index": "0",
+                                    "Estimated Cardinality": "200"
+                                }
+                            },
+                            {
+                                "name": "CTE_SCAN",
+                                "children": [],
+                                "extra_info": {
+                                    "CTE Index": "0",
+                                    "Estimated Cardinality": "200"
+                                }
+                            }
+                        ],
+                        "extra_info": {
+                            "Join Type": "INNER",
+                            "Conditions": "a = a",
+                            "Estimated Cardinality": "40"
+                        }
+                    }
+                ],
+                "extra_info": {
+                    "Projections": [
+                        "a",
+                        "a"
+                    ],
+                    "Estimated Cardinality": "40"
+                }
+            }
+        ],
+        "extra_info": {
+            "CTE Name": "c",
+            "Table Index": "0",
+            "Execution Mode": "PIPELINE_DEPENDENT",
+            "Estimated Cardinality": "40"
+        }
+    }
+]

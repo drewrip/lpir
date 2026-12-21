@@ -1,0 +1,101 @@
+[
+    {
+        "name": "LEFT_DELIM_JOIN",
+        "children": [
+            {
+                "name": "SEQ_SCAN",
+                "children": [],
+                "extra_info": {
+                    "Table": "db.main.t",
+                    "Type": "Sequential Scan",
+                    "Projections": [
+                        "a",
+                        "b"
+                    ],
+                    "Estimated Cardinality": "1000"
+                }
+            },
+            {
+                "name": "HASH_JOIN",
+                "children": [
+                    {
+                        "name": "COLUMN_DATA_SCAN",
+                        "children": [],
+                        "extra_info": {
+                            "Estimated Cardinality": "200"
+                        }
+                    },
+                    {
+                        "name": "PROJECTION",
+                        "children": [
+                            {
+                                "name": "FILTER",
+                                "children": [
+                                    {
+                                        "name": "HASH_JOIN",
+                                        "children": [
+                                            {
+                                                "name": "SEQ_SCAN",
+                                                "children": [],
+                                                "extra_info": {
+                                                    "Table": "db.main.u",
+                                                    "Type": "Sequential Scan",
+                                                    "Projections": [
+                                                        "a",
+                                                        "c"
+                                                    ],
+                                                    "Estimated Cardinality": "1000"
+                                                }
+                                            },
+                                            {
+                                                "name": "DELIM_SCAN",
+                                                "children": [],
+                                                "extra_info": {
+                                                    "Delim Index": "1",
+                                                    "Estimated Cardinality": "632"
+                                                }
+                                            }
+                                        ],
+                                        "extra_info": {
+                                            "Join Type": "INNER",
+                                            "Conditions": "a = a",
+                                            "Estimated Cardinality": "632"
+                                        }
+                                    }
+                                ],
+                                "extra_info": {
+                                    "Expression": "((c + CAST(a AS DOUBLE)) > 400.0)",
+                                    "Estimated Cardinality": "632"
+                                }
+                            }
+                        ],
+                        "extra_info": {
+                            "Projections": "#0",
+                            "Estimated Cardinality": "632"
+                        }
+                    }
+                ],
+                "extra_info": {
+                    "Join Type": "SEMI",
+                    "Conditions": "a IS NOT DISTINCT FROM a",
+                    "Estimated Cardinality": "200"
+                }
+            },
+            {
+                "name": "HASH_GROUP_BY",
+                "children": [],
+                "extra_info": {
+                    "Groups": "#0",
+                    "Aggregates": "",
+                    "Estimated Cardinality": "632"
+                }
+            }
+        ],
+        "extra_info": {
+            "Join Type": "SEMI",
+            "Conditions": "a IS NOT DISTINCT FROM a",
+            "Estimated Cardinality": "200",
+            "Delim Index": "1"
+        }
+    }
+]

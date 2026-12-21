@@ -1,0 +1,99 @@
+[
+    {
+        "name": "RIGHT_DELIM_JOIN",
+        "children": [
+            {
+                "name": "SEQ_SCAN",
+                "children": [],
+                "extra_info": {
+                    "Table": "db.main.t",
+                    "Type": "Sequential Scan",
+                    "Projections": [
+                        "a",
+                        "b"
+                    ],
+                    "Estimated Cardinality": "1000"
+                }
+            },
+            {
+                "name": "HASH_JOIN",
+                "children": [
+                    {
+                        "name": "PROJECTION",
+                        "children": [
+                            {
+                                "name": "PIECEWISE_MERGE_JOIN",
+                                "children": [
+                                    {
+                                        "name": "SEQ_SCAN",
+                                        "children": [],
+                                        "extra_info": {
+                                            "Table": "db.main.u",
+                                            "Type": "Sequential Scan",
+                                            "Projections": [
+                                                "c",
+                                                "a"
+                                            ],
+                                            "Estimated Cardinality": "1000"
+                                        }
+                                    },
+                                    {
+                                        "name": "DELIM_SCAN",
+                                        "children": [],
+                                        "extra_info": {
+                                            "Delim Index": "1",
+                                            "Estimated Cardinality": "632"
+                                        }
+                                    }
+                                ],
+                                "extra_info": {
+                                    "Join Type": "INNER",
+                                    "Conditions": "c > CAST(a AS DOUBLE)",
+                                    "Estimated Cardinality": "6320"
+                                }
+                            }
+                        ],
+                        "extra_info": {
+                            "Projections": [
+                                "a",
+                                "a"
+                            ],
+                            "Estimated Cardinality": "6320"
+                        }
+                    },
+                    {
+                        "name": "DUMMY_SCAN",
+                        "children": [],
+                        "extra_info": {}
+                    }
+                ],
+                "extra_info": {
+                    "Join Type": "RIGHT_SEMI",
+                    "Conditions": [
+                        "a IS NOT DISTINCT FROM a",
+                        "#0 = a"
+                    ],
+                    "Estimated Cardinality": "200"
+                }
+            },
+            {
+                "name": "HASH_GROUP_BY",
+                "children": [],
+                "extra_info": {
+                    "Groups": "#0",
+                    "Aggregates": "",
+                    "Estimated Cardinality": "632"
+                }
+            }
+        ],
+        "extra_info": {
+            "Join Type": "RIGHT_SEMI",
+            "Conditions": [
+                "a IS NOT DISTINCT FROM a",
+                "#0 = a"
+            ],
+            "Estimated Cardinality": "200",
+            "Delim Index": "1"
+        }
+    }
+]

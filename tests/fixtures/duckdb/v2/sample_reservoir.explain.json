@@ -1,0 +1,91 @@
+[
+    {
+        "name": "PROJECTION",
+        "children": [
+            {
+                "name": "PROJECTION",
+                "children": [
+                    {
+                        "name": "ORDER_BY",
+                        "children": [
+                            {
+                                "name": "PROJECTION",
+                                "children": [
+                                    {
+                                        "name": "HASH_JOIN",
+                                        "children": [
+                                            {
+                                                "name": "SEQ_SCAN",
+                                                "children": [],
+                                                "extra_info": {
+                                                    "Table": "db.main.t",
+                                                    "Type": "Sequential Scan",
+                                                    "Projections": [
+                                                        "a",
+                                                        "b"
+                                                    ],
+                                                    "Estimated Cardinality": "1000"
+                                                }
+                                            },
+                                            {
+                                                "name": "RESERVOIR_SAMPLE",
+                                                "children": [
+                                                    {
+                                                        "name": "SEQ_SCAN",
+                                                        "children": [],
+                                                        "extra_info": {
+                                                            "Table": "db.main.t",
+                                                            "Type": "Sequential Scan",
+                                                            "Projections": "",
+                                                            "Estimated Cardinality": "0"
+                                                        }
+                                                    }
+                                                ],
+                                                "extra_info": {
+                                                    "Sample Size": "10 rows",
+                                                    "Estimated Cardinality": "10"
+                                                }
+                                            }
+                                        ],
+                                        "extra_info": {
+                                            "Join Type": "SEMI",
+                                            "Conditions": "rowid = rowid",
+                                            "Estimated Cardinality": "1000"
+                                        }
+                                    }
+                                ],
+                                "extra_info": {
+                                    "Projections": [
+                                        "CAST(#0 AS SMALLINT)",
+                                        "__internal_compress_string_uinteger(#1)",
+                                        "#2"
+                                    ],
+                                    "Estimated Cardinality": "1000"
+                                }
+                            }
+                        ],
+                        "extra_info": {
+                            "Order By": "rowid ASC",
+                            "Estimated Cardinality": "1000"
+                        }
+                    }
+                ],
+                "extra_info": {
+                    "Projections": [
+                        "CAST(#0 AS INTEGER)",
+                        "__internal_decompress_string(#1)",
+                        "#2"
+                    ],
+                    "Estimated Cardinality": "1000"
+                }
+            }
+        ],
+        "extra_info": {
+            "Projections": [
+                "a",
+                "b"
+            ],
+            "Estimated Cardinality": "1000"
+        }
+    }
+]

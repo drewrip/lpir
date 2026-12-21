@@ -1,0 +1,78 @@
+[
+    {
+        "name": "PROJECTION",
+        "children": [
+            {
+                "name": "ORDER_BY",
+                "children": [
+                    {
+                        "name": "PROJECTION",
+                        "children": [
+                            {
+                                "name": "HASH_JOIN",
+                                "children": [
+                                    {
+                                        "name": "SEQ_SCAN",
+                                        "children": [],
+                                        "extra_info": {
+                                            "Table": "db.main.t",
+                                            "Type": "Sequential Scan",
+                                            "Projections": [
+                                                "a",
+                                                "b"
+                                            ],
+                                            "Estimated Cardinality": "1000"
+                                        }
+                                    },
+                                    {
+                                        "name": "TOP_N",
+                                        "children": [
+                                            {
+                                                "name": "SEQ_SCAN",
+                                                "children": [],
+                                                "extra_info": {
+                                                    "Table": "db.main.t",
+                                                    "Type": "Sequential Scan",
+                                                    "Projections": "a",
+                                                    "Filters": "optional: Dynamic Filter (a)",
+                                                    "Estimated Cardinality": "1000"
+                                                }
+                                            }
+                                        ],
+                                        "extra_info": {
+                                            "Top": "10",
+                                            "Offset": "3",
+                                            "Order By": "db.main.t.a DESC"
+                                        }
+                                    }
+                                ],
+                                "extra_info": {
+                                    "Join Type": "SEMI",
+                                    "Conditions": "rowid = rowid",
+                                    "Estimated Cardinality": "0"
+                                }
+                            }
+                        ],
+                        "extra_info": {
+                            "Projections": [
+                                "__internal_compress_integral_usmallint(#0, 0)",
+                                "__internal_compress_string_uinteger(#1)"
+                            ],
+                            "Estimated Cardinality": "0"
+                        }
+                    }
+                ],
+                "extra_info": {
+                    "Order By": "db.main.t.a DESC"
+                }
+            }
+        ],
+        "extra_info": {
+            "Projections": [
+                "__internal_decompress_integral_integer(#0, 0)",
+                "__internal_decompress_string(#1)"
+            ],
+            "Estimated Cardinality": "0"
+        }
+    }
+]

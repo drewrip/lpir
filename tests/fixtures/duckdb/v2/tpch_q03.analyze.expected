@@ -1,0 +1,15 @@
+@14 Limit: fetch=10 [est=10 rows=10] <- synthesized from TOP_N
+  @13 Sort: revenue DESC, o_orderdate ASC [est=427 rows=138] <- TOP_N (expanded)
+    @12 Projection: l_orderkey, revenue, o_orderdate, o_shippriority [est=427 rows=138] <- PROJECTION
+      @11 Projection: CAST(l_orderkey@0 AS Int64), o_orderdate@1, CAST(o_shippriority@2 AS Int32), sum(#3)@3 [est=427 rows=138] <- PROJECTION
+        @10 Aggregate: group_by=[l_orderkey@0, o_orderdate@1, o_shippriority@2] aggregates=[sum((l_extendedprice * (1.00 - l_discount))@3)] [est=427 rows=138] <- HASH_GROUP_BY
+          @9 Projection: l_orderkey, o_orderdate, o_shippriority, l_extendedprice * (1.00 - l_discount) [est=428 rows=356] <- PROJECTION
+            @8 Projection: #0, #1, CAST(#2 AS UInt16), #3, CAST(#4 AS Int8) [est=428 rows=356] <- PROJECTION
+              @7 Join: Inner on=[l_orderkey@0 = o_orderkey] [est=428 rows=356] <- HASH_JOIN
+                @1 InexactFilter: "l_orderkey IN PRF(o_orderkey)" [est=12035 rows=356] <- synthesized from SEQ_SCAN
+                  @0 Scan: table db.main.lineitem [l_orderkey, l_extendedprice, l_discount] filters=[l_shipdate > CAST('1995-03-15' AS Date32)] [est=? rows=?] <- SEQ_SCAN (expanded)
+                @6 Join: Inner on=[o_custkey@0 = c_custkey@0] [est=750 rows=1797] <- HASH_JOIN
+                  @3 InexactFilter: "o_custkey IN PRF(c_custkey)" [est=3000 rows=1797] <- synthesized from SEQ_SCAN
+                    @2 Scan: table db.main.orders [o_custkey, o_orderkey, o_orderdate, o_shippriority] filters=[o_orderdate@2 < CAST('1995-03-15' AS Date32)] [est=? rows=?] <- SEQ_SCAN (expanded)
+                  @5 Filter: c_custkey@0 <= 1499 [est=375 rows=337] <- FILTER
+                    @4 Scan: table db.main.customer [c_custkey] filters=[c_mktsegment = 'BUILDING'] [est=375 rows=337] <- SEQ_SCAN

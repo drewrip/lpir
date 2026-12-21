@@ -1,0 +1,5 @@
+@3 Projection: a, b, a, b [est=40 rows=10] <- PROJECTION
+  @2 Join: Inner on=[a@0 = a@0] [est=40 rows=10] <- HASH_JOIN
+    @1 Cte: c [est=200 rows=10] <- CTE, CTE_SCAN(elided), CTE_SCAN(elided)
+      @0 Scan: table db.main.t [a, b] filters=[a@0 < 10] [est=200 rows=10] <- SEQ_SCAN
+    @1 (shared)

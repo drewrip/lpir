@@ -1,0 +1,87 @@
+{
+    "total_memory_allocated": 0,
+    "total_bytes_written": 0,
+    "total_bytes_read": 262144,
+    "system_peak_temp_dir_size": 0,
+    "system_peak_buffer_memory": 622592,
+    "rows_returned": 0,
+    "result_set_size": 0,
+    "latency": 0.000376833,
+    "wal_replay_entry_count": 0,
+    "extra_info": {},
+    "commit_local_storage_latency": 0.0,
+    "attach_load_storage_latency": 0.0,
+    "query_name": "EXPLAIN (ANALYZE, FORMAT JSON) SELECT CAST(a AS BIGINT) AS x, b::VARCHAR AS y, a * 2 FROM t",
+    "cpu_time": 0.000051624,
+    "checkpoint_latency": 0.0,
+    "cumulative_cardinality": 2000,
+    "waiting_to_attach_latency": 0.0,
+    "write_to_wal_latency": 0.0,
+    "attach_replay_wal_latency": 0.0,
+    "blocked_thread_time": 0.0,
+    "cumulative_rows_scanned": 1000,
+    "children": [
+        {
+            "system_peak_temp_dir_size": 0,
+            "result_set_size": 0,
+            "operator_type": "EXPLAIN_ANALYZE",
+            "operator_timing": 4.1e-8,
+            "operator_rows_scanned": 0,
+            "extra_info": {},
+            "system_peak_buffer_memory": 0,
+            "cumulative_rows_scanned": 1000,
+            "cpu_time": 0.000051624,
+            "operator_name": "EXPLAIN_ANALYZE",
+            "cumulative_cardinality": 2000,
+            "operator_cardinality": 0,
+            "children": [
+                {
+                    "cumulative_cardinality": 2000,
+                    "operator_cardinality": 1000,
+                    "cumulative_rows_scanned": 1000,
+                    "operator_name": "PROJECTION",
+                    "cpu_time": 0.000051583,
+                    "operator_rows_scanned": 0,
+                    "system_peak_buffer_memory": 0,
+                    "extra_info": {
+                        "Projections": [
+                            "x",
+                            "y",
+                            "(a * 2)"
+                        ],
+                        "Estimated Cardinality": "1000"
+                    },
+                    "operator_timing": 0.000001666,
+                    "system_peak_temp_dir_size": 0,
+                    "result_set_size": 28000,
+                    "operator_type": "PROJECTION",
+                    "children": [
+                        {
+                            "system_peak_temp_dir_size": 0,
+                            "result_set_size": 20000,
+                            "operator_type": "TABLE_SCAN",
+                            "operator_timing": 0.000049916999999999997,
+                            "operator_rows_scanned": 1000,
+                            "extra_info": {
+                                "Table": "db.main.t",
+                                "Type": "Sequential Scan",
+                                "Projections": [
+                                    "a",
+                                    "b"
+                                ],
+                                "Estimated Cardinality": "1000"
+                            },
+                            "system_peak_buffer_memory": 0,
+                            "cumulative_rows_scanned": 1000,
+                            "cpu_time": 0.000049916999999999997,
+                            "operator_name": "SEQ_SCAN",
+                            "cumulative_cardinality": 1000,
+                            "operator_cardinality": 1000,
+                            "children": []
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

@@ -1,0 +1,22 @@
+[
+    {
+        "name": "PROJECTION",
+        "children": [
+            {
+                "name": "UNNEST",
+                "children": [
+                    {
+                        "name": "DUMMY_SCAN",
+                        "children": [],
+                        "extra_info": {}
+                    }
+                ],
+                "extra_info": {}
+            }
+        ],
+        "extra_info": {
+            "Projections": "UNNEST(list_value(1, 2, 3))",
+            "Estimated Cardinality": "1"
+        }
+    }
+]

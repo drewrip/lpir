@@ -1,0 +1,25 @@
+[
+    {
+        "name": "FILTER",
+        "children": [
+            {
+                "name": "SEQ_SCAN",
+                "children": [],
+                "extra_info": {
+                    "Table": "db.main.t",
+                    "Type": "Sequential Scan",
+                    "Projections": [
+                        "a",
+                        "b"
+                    ],
+                    "Filters": "a>3 AND optional: a IN (5, 7, 9, 11)",
+                    "Estimated Cardinality": "200"
+                }
+            }
+        ],
+        "extra_info": {
+            "Expression": "((a = 5) OR (a = 7) OR (a = 9) OR (a = 11))",
+            "Estimated Cardinality": "40"
+        }
+    }
+]

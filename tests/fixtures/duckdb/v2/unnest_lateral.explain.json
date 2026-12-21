@@ -1,0 +1,92 @@
+[
+    {
+        "name": "CTE",
+        "children": [
+            {
+                "name": "SEQ_SCAN",
+                "children": [],
+                "extra_info": {
+                    "Table": "db.main.t",
+                    "Type": "Sequential Scan",
+                    "Projections": [
+                        "a",
+                        "b"
+                    ],
+                    "Estimated Cardinality": "1000"
+                }
+            },
+            {
+                "name": "HASH_JOIN",
+                "children": [
+                    {
+                        "name": "CTE_SCAN",
+                        "children": [],
+                        "extra_info": {
+                            "CTE Index": "18",
+                            "Estimated Cardinality": "1000"
+                        }
+                    },
+                    {
+                        "name": "INOUT_FUNCTION",
+                        "children": [
+                            {
+                                "name": "PROJECTION",
+                                "children": [
+                                    {
+                                        "name": "HASH_GROUP_BY",
+                                        "children": [
+                                            {
+                                                "name": "PROJECTION",
+                                                "children": [
+                                                    {
+                                                        "name": "CTE_SCAN",
+                                                        "children": [],
+                                                        "extra_info": {
+                                                            "CTE Index": "18",
+                                                            "Estimated Cardinality": "1000"
+                                                        }
+                                                    }
+                                                ],
+                                                "extra_info": {
+                                                    "Projections": "#[0.0]",
+                                                    "Estimated Cardinality": "1000"
+                                                }
+                                            }
+                                        ],
+                                        "extra_info": {
+                                            "Groups": "#0",
+                                            "Aggregates": "",
+                                            "Estimated Cardinality": "500"
+                                        }
+                                    }
+                                ],
+                                "extra_info": {
+                                    "Projections": [
+                                        "list_value(a, (a + 1))",
+                                        "a"
+                                    ],
+                                    "Estimated Cardinality": "500"
+                                }
+                            }
+                        ],
+                        "extra_info": {
+                            "Name": "unnest",
+                            "Estimated Cardinality": "500"
+                        }
+                    }
+                ],
+                "extra_info": {
+                    "Join Type": "INNER",
+                    "Conditions": "a IS NOT DISTINCT FROM a",
+                    "Estimated Cardinality": "1000"
+                }
+            }
+        ],
+        "extra_info": {
+            "CTE Name": "__duckdb_delim_18",
+            "Table Index": "18",
+            "Execution Mode": "PIPELINE_DEPENDENT",
+            "Estimated Cardinality": "1000"
+        }
+    }
+]

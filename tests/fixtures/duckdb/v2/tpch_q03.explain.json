@@ -1,0 +1,157 @@
+[
+    {
+        "name": "TOP_N",
+        "children": [
+            {
+                "name": "PROJECTION",
+                "children": [
+                    {
+                        "name": "PROJECTION",
+                        "children": [
+                            {
+                                "name": "HASH_GROUP_BY",
+                                "children": [
+                                    {
+                                        "name": "PROJECTION",
+                                        "children": [
+                                            {
+                                                "name": "PROJECTION",
+                                                "children": [
+                                                    {
+                                                        "name": "HASH_JOIN",
+                                                        "children": [
+                                                            {
+                                                                "name": "SEQ_SCAN",
+                                                                "children": [],
+                                                                "extra_info": {
+                                                                    "Table": "db.main.lineitem",
+                                                                    "Type": "Sequential Scan",
+                                                                    "Projections": [
+                                                                        "l_orderkey",
+                                                                        "l_extendedprice",
+                                                                        "l_discount"
+                                                                    ],
+                                                                    "Filters": "(l_shipdate > '1995-03-15'::DATE)",
+                                                                    "Estimated Cardinality": "12035"
+                                                                }
+                                                            },
+                                                            {
+                                                                "name": "HASH_JOIN",
+                                                                "children": [
+                                                                    {
+                                                                        "name": "SEQ_SCAN",
+                                                                        "children": [],
+                                                                        "extra_info": {
+                                                                            "Table": "db.main.orders",
+                                                                            "Type": "Sequential Scan",
+                                                                            "Projections": [
+                                                                                "o_custkey",
+                                                                                "o_orderkey",
+                                                                                "o_orderdate",
+                                                                                "o_shippriority"
+                                                                            ],
+                                                                            "Filters": "(o_orderdate < '1995-03-15'::DATE)",
+                                                                            "Estimated Cardinality": "3000"
+                                                                        }
+                                                                    },
+                                                                    {
+                                                                        "name": "FILTER",
+                                                                        "children": [
+                                                                            {
+                                                                                "name": "SEQ_SCAN",
+                                                                                "children": [],
+                                                                                "extra_info": {
+                                                                                    "Table": "db.main.customer",
+                                                                                    "Type": "Sequential Scan",
+                                                                                    "Projections": "c_custkey",
+                                                                                    "Filters": "(c_mktsegment = 'BUILDING')",
+                                                                                    "Estimated Cardinality": "375"
+                                                                                }
+                                                                            }
+                                                                        ],
+                                                                        "extra_info": {
+                                                                            "Expression": "(c_custkey <= 1499)",
+                                                                            "Estimated Cardinality": "375"
+                                                                        }
+                                                                    }
+                                                                ],
+                                                                "extra_info": {
+                                                                    "Join Type": "INNER",
+                                                                    "Conditions": "o_custkey = c_custkey",
+                                                                    "Estimated Cardinality": "750"
+                                                                }
+                                                            }
+                                                        ],
+                                                        "extra_info": {
+                                                            "Join Type": "INNER",
+                                                            "Conditions": "l_orderkey = o_orderkey",
+                                                            "Estimated Cardinality": "428"
+                                                        }
+                                                    }
+                                                ],
+                                                "extra_info": {
+                                                    "Projections": [
+                                                        "#0",
+                                                        "#1",
+                                                        "CAST(#2 AS USMALLINT)",
+                                                        "#3",
+                                                        "CAST(#4 AS TINYINT)"
+                                                    ],
+                                                    "Estimated Cardinality": "428"
+                                                }
+                                            }
+                                        ],
+                                        "extra_info": {
+                                            "Projections": [
+                                                "l_orderkey",
+                                                "o_orderdate",
+                                                "o_shippriority",
+                                                "(l_extendedprice * (1.00 - l_discount))"
+                                            ],
+                                            "Estimated Cardinality": "428"
+                                        }
+                                    }
+                                ],
+                                "extra_info": {
+                                    "Groups": [
+                                        "#0",
+                                        "#1",
+                                        "#2"
+                                    ],
+                                    "Aggregates": "sum(#3)",
+                                    "Estimated Cardinality": "427"
+                                }
+                            }
+                        ],
+                        "extra_info": {
+                            "Projections": [
+                                "CAST(#0 AS BIGINT)",
+                                "#1",
+                                "CAST(#2 AS INTEGER)",
+                                "#3"
+                            ],
+                            "Estimated Cardinality": "427"
+                        }
+                    }
+                ],
+                "extra_info": {
+                    "Projections": [
+                        "l_orderkey",
+                        "revenue",
+                        "o_orderdate",
+                        "o_shippriority"
+                    ],
+                    "Estimated Cardinality": "427"
+                }
+            }
+        ],
+        "extra_info": {
+            "Top": "10",
+            "Order By": [
+                "revenue DESC",
+                "o_orderdate ASC"
+            ],
+            "Estimated Cardinality": "10"
+        }
+    }
+]

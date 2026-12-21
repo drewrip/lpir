@@ -1,0 +1,37 @@
+[
+    {
+        "name": "UNGROUPED_AGGREGATE",
+        "children": [
+            {
+                "name": "CROSS_PRODUCT",
+                "children": [
+                    {
+                        "name": "SEQ_SCAN",
+                        "children": [],
+                        "extra_info": {
+                            "Table": "db.main.t",
+                            "Type": "Sequential Scan",
+                            "Projections": "",
+                            "Estimated Cardinality": "1000"
+                        }
+                    },
+                    {
+                        "name": "SEQ_SCAN",
+                        "children": [],
+                        "extra_info": {
+                            "Table": "db.main.u",
+                            "Type": "Sequential Scan",
+                            "Projections": "",
+                            "Estimated Cardinality": "1000"
+                        }
+                    }
+                ],
+                "extra_info": {}
+            }
+        ],
+        "extra_info": {
+            "Aggregates": "count_star()",
+            "Estimated Cardinality": "1"
+        }
+    }
+]

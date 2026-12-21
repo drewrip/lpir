@@ -1,0 +1,81 @@
+[
+    {
+        "name": "LEFT_DELIM_JOIN",
+        "children": [
+            {
+                "name": "SEQ_SCAN",
+                "children": [],
+                "extra_info": {
+                    "Table": "db.main.t",
+                    "Type": "Sequential Scan",
+                    "Projections": [
+                        "a",
+                        "b"
+                    ],
+                    "Estimated Cardinality": "1000"
+                }
+            },
+            {
+                "name": "HASH_JOIN",
+                "children": [
+                    {
+                        "name": "COLUMN_DATA_SCAN",
+                        "children": [],
+                        "extra_info": {
+                            "Estimated Cardinality": "1000"
+                        }
+                    },
+                    {
+                        "name": "INOUT_FUNCTION",
+                        "children": [
+                            {
+                                "name": "PROJECTION",
+                                "children": [
+                                    {
+                                        "name": "DELIM_SCAN",
+                                        "children": [],
+                                        "extra_info": {
+                                            "Delim Index": "1",
+                                            "Estimated Cardinality": "632"
+                                        }
+                                    }
+                                ],
+                                "extra_info": {
+                                    "Projections": [
+                                        "list_value(a, (a + 1))",
+                                        "a"
+                                    ],
+                                    "Estimated Cardinality": "632"
+                                }
+                            }
+                        ],
+                        "extra_info": {
+                            "Name": "unnest",
+                            "Estimated Cardinality": "632"
+                        }
+                    }
+                ],
+                "extra_info": {
+                    "Join Type": "INNER",
+                    "Conditions": "a IS NOT DISTINCT FROM a",
+                    "Estimated Cardinality": "1000"
+                }
+            },
+            {
+                "name": "HASH_GROUP_BY",
+                "children": [],
+                "extra_info": {
+                    "Groups": "#0",
+                    "Aggregates": "",
+                    "Estimated Cardinality": "632"
+                }
+            }
+        ],
+        "extra_info": {
+            "Join Type": "INNER",
+            "Conditions": "a IS NOT DISTINCT FROM a",
+            "Estimated Cardinality": "1000",
+            "Delim Index": "1"
+        }
+    }
+]

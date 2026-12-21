@@ -1,0 +1,39 @@
+[
+    {
+        "name": "ASOF_JOIN",
+        "children": [
+            {
+                "name": "SEQ_SCAN",
+                "children": [],
+                "extra_info": {
+                    "Table": "db.main.t",
+                    "Type": "Sequential Scan",
+                    "Projections": [
+                        "a",
+                        "b"
+                    ],
+                    "Estimated Cardinality": "1000"
+                }
+            },
+            {
+                "name": "SEQ_SCAN",
+                "children": [],
+                "extra_info": {
+                    "Table": "db.main.u",
+                    "Type": "Sequential Scan",
+                    "Projections": [
+                        "a",
+                        "c"
+                    ],
+                    "Filters": "(a <= 999)",
+                    "Estimated Cardinality": "1000"
+                }
+            }
+        ],
+        "extra_info": {
+            "Join Type": "INNER",
+            "Conditions": "a >= a",
+            "Estimated Cardinality": "1000"
+        }
+    }
+]
