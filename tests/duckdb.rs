@@ -2,46 +2,43 @@ use std::collections::VecDeque;
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use lpir::duckdb::{self, Error, FormatVersion};
+use lpir::duckdb::{self, Error, Version};
 use lpir::{
     BinaryOp, Expr, Fetch, Literal, NodeId, Operator, Origin, Plan, Rows, Stats, VerifyErrorKind,
     verify,
 };
 
-const VERSIONS: [(&str, FormatVersion); 2] = [("v1", FormatVersion::V1), ("v2", FormatVersion::V2)];
-
-fn dir(version: &str) -> PathBuf {
+fn dir(version: Version) -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("tests/fixtures/duckdb")
-        .join(version)
+        .join(version.to_string())
 }
 
 /// Every fixture file with its version.
-fn fixtures() -> Vec<(PathBuf, FormatVersion)> {
+fn fixtures() -> Vec<(PathBuf, Version)> {
     let mut all = Vec::new();
-    for (version, format) in VERSIONS {
+    for &version in Version::ALL {
         let mut files: Vec<_> = fs::read_dir(dir(version))
             .unwrap()
             .map(|e| e.unwrap().path())
             .filter(|p| p.extension().is_some_and(|e| e == "json"))
             .collect();
         files.sort();
-        all.extend(files.into_iter().map(|f| (f, format)));
+        all.extend(files.into_iter().map(|f| (f, version)));
     }
     assert!(all.len() > 100, "fixtures missing");
     all
 }
 
-fn fixture(version: &str, name: &str) -> Plan {
-    let format = VERSIONS.iter().find(|(v, _)| *v == version).unwrap().1;
+fn fixture(version: Version, name: &str) -> Plan {
     let json = fs::read_to_string(dir(version).join(format!("{name}.json"))).unwrap();
-    duckdb::parse(&json, format).unwrap()
+    duckdb::parse(&json, version).unwrap()
 }
 
-fn non_output_rows(format: FormatVersion) -> &'static [&'static str] {
-    match format {
-        FormatVersion::V1 => &["LEFT_DELIM_JOIN", "RIGHT_DELIM_JOIN", "DELIM_SCAN", "CTE"],
-        FormatVersion::V2 => &["UNION", "CTE"],
+fn non_output_rows(version: Version) -> &'static [&'static str] {
+    match version {
+        Version::V1_5 => &["LEFT_DELIM_JOIN", "RIGHT_DELIM_JOIN", "DELIM_SCAN", "CTE"],
+        Version::V2_0 => &["UNION", "CTE"],
     }
 }
 
@@ -90,11 +87,34 @@ fn producers(plan: &Plan, id: usize, parents: &[Vec<usize>]) -> Vec<(String, Sta
 }
 
 #[test]
+fn version_from_str() {
+    for (s, v) in [
+        ("1.5", Version::V1_5),
+        ("1.5.0", Version::V1_5),
+        ("v1.5.3", Version::V1_5),
+        ("2.0", Version::V2_0),
+        ("v2.0.1", Version::V2_0),
+    ] {
+        assert_eq!(s.parse::<Version>().unwrap(), v, "{s}");
+    }
+    for s in ["1.4", "2.1", "1", "v1.5.x", "", "1.50", "1.5."] {
+        let err = s.parse::<Version>().unwrap_err();
+        assert!(
+            matches!(&err, Error::UnsupportedVersion(v) if v == s),
+            "{s}: {err}"
+        );
+    }
+    for &v in Version::ALL {
+        assert_eq!(v.to_string().parse::<Version>().unwrap(), v);
+    }
+}
+
+#[test]
 fn every_fixture_parses_and_holds_invariants() {
-    for (path, format) in fixtures() {
+    for (path, version) in fixtures() {
         let name = path.display();
         let json = fs::read_to_string(&path).unwrap();
-        let plan = duckdb::parse(&json, format).unwrap_or_else(|e| panic!("{name}: {e}"));
+        let plan = duckdb::parse(&json, version).unwrap_or_else(|e| panic!("{name}: {e}"));
 
         let errors = verify(&plan).expect_err("names-only plans fail schema checks");
         let bad: Vec<_> = errors
@@ -115,7 +135,7 @@ fn every_fixture_parses_and_holds_invariants() {
             }
             let reports_output = producers
                 .iter()
-                .any(|(op, _)| !non_output_rows(format).contains(&op.as_str()));
+                .any(|(op, _)| !non_output_rows(version).contains(&op.as_str()));
             if analyze && reports_output {
                 assert!(
                     node.stats.actual_rows.is_some(),
@@ -125,9 +145,9 @@ fn every_fixture_parses_and_holds_invariants() {
         }
 
         if analyze {
-            let other = match format {
-                FormatVersion::V1 => FormatVersion::V2,
-                FormatVersion::V2 => FormatVersion::V1,
+            let other = match version {
+                Version::V1_5 => Version::V2_0,
+                Version::V2_0 => Version::V1_5,
             };
             let err = duckdb::parse(&json, other).unwrap_err();
             assert!(matches!(err, Error::Format { .. }), "{name}: {err}");
@@ -137,8 +157,8 @@ fn every_fixture_parses_and_holds_invariants() {
 
 #[test]
 fn serde_round_trip() {
-    for (path, format) in fixtures() {
-        let plan = duckdb::parse(&fs::read_to_string(&path).unwrap(), format).unwrap();
+    for (path, version) in fixtures() {
+        let plan = duckdb::parse(&fs::read_to_string(&path).unwrap(), version).unwrap();
         let json = serde_json::to_string(&plan).unwrap();
         assert_eq!(
             serde_json::from_str::<Plan>(&json).unwrap(),
@@ -151,7 +171,7 @@ fn serde_round_trip() {
 
 #[test]
 fn golden_display() {
-    for (version, _) in VERSIONS {
+    for &version in Version::ALL {
         for name in [
             "tpch_q03.explain",
             "tpch_q03.analyze",
@@ -168,9 +188,9 @@ fn golden_display() {
 
 #[test]
 fn unsupported_operators() {
-    let json = fs::read_to_string(dir("v1").join("tpch_q03.explain.json")).unwrap();
+    let json = fs::read_to_string(dir(Version::V1_5).join("tpch_q03.explain.json")).unwrap();
     let json = json.replace("\"name\": \"FILTER\"", "\"name\": \"FANCY_FILTER\"");
-    let err = duckdb::parse(&json, FormatVersion::V1).unwrap_err();
+    let err = duckdb::parse(&json, Version::V1_5).unwrap_err();
     assert!(
         matches!(&err, Error::UnsupportedOperator { name, .. } if name == "FANCY_FILTER"),
         "{err}"
@@ -180,7 +200,7 @@ fn unsupported_operators() {
         "children": [
             {"name": "DUMMY_SCAN", "children": [], "extra_info": {}},
             {"name": "REC_CTE_SCAN", "children": [], "extra_info": {"CTE Index": "0"}}]}]"#;
-    let err = duckdb::parse(recursive, FormatVersion::V2).unwrap_err();
+    let err = duckdb::parse(recursive, Version::V2_0).unwrap_err();
     assert!(
         matches!(&err, Error::UnsupportedOperator { name, .. } if name == "REC_CTE"),
         "{err}"
@@ -189,7 +209,7 @@ fn unsupported_operators() {
 
 #[test]
 fn materialized_cte_is_shared() {
-    for (version, _) in VERSIONS {
+    for &version in Version::ALL {
         let plan = fixture(version, "cte_materialized.analyze");
         let id = plan
             .nodes
@@ -215,8 +235,8 @@ fn materialized_cte_is_shared() {
 }
 
 #[test]
-fn v1_delim_join_becomes_dag() {
-    let plan = fixture("v1", "correlated_exists.analyze");
+fn duckdb_1_5_delim_join_becomes_dag() {
+    let plan = fixture(Version::V1_5, "correlated_exists.analyze");
     let parents = parents(&plan);
     let join = plan.node(plan.root);
     let Origin::Engine { sources, .. } = &join.origin else {
@@ -269,7 +289,7 @@ fn unresolved(name: &str) -> Expr {
 #[test]
 fn binding() {
     // An alias collision keeps the projection, with unresolved items.
-    let plan = fixture("v1", "alias_collision.explain");
+    let plan = fixture(Version::V1_5, "alias_collision.explain");
     let root = plan.node(plan.root);
     assert_eq!(
         root.op,
@@ -282,7 +302,7 @@ fn binding() {
     let json = r##"[{"name": "FILTER", "extra_info": {"Expression": "(a > 1)"}, "children": [
         {"name": "PROJECTION", "extra_info": {"Projections": ["#0", "#0"]}, "children": [
             {"name": "SEQ_SCAN", "children": [], "extra_info": {"Table": "t", "Projections": "a"}}]}]}]"##;
-    let plan = duckdb::parse(json, FormatVersion::V1).unwrap();
+    let plan = duckdb::parse(json, Version::V1_5).unwrap();
     let gt = Expr::Binary {
         op: BinaryOp::Gt,
         left: Box::new(unresolved("a")),
@@ -294,14 +314,14 @@ fn binding() {
     let json = r##"[{"name": "PROJECTION", "extra_info": {"Projections": ["CAST(#0 AS INTEGER)"]}, "children": [
         {"name": "PROJECTION", "extra_info": {"Projections": ["CAST(#0 AS INTEGER)"]}, "children": [
             {"name": "SEQ_SCAN", "children": [], "extra_info": {"Table": "t", "Projections": "a"}}]}]}]"##;
-    let plan = duckdb::parse(json, FormatVersion::V1).unwrap();
+    let plan = duckdb::parse(json, Version::V1_5).unwrap();
     let Operator::Projection { exprs } = &plan.node(plan.root).op else {
         panic!("expected a projection")
     };
     assert!(matches!(&exprs[..], [Expr::Cast { expr, .. }] if **expr == Expr::Column(0)));
 
     // A whole-text match binds to the aggregate output.
-    let plan = fixture("v1", "tpch_q21.analyze");
+    let plan = fixture(Version::V1_5, "tpch_q21.analyze");
     let sort = find(&plan, |op| matches!(op, Operator::Sort { .. }));
     let Operator::Sort { order_by } = &plan.node(sort).op else {
         unreachable!()
@@ -313,7 +333,7 @@ fn binding() {
 #[test]
 fn rewrites() {
     // An identity projection over a join (unknown schema) is kept, with bound ordinals.
-    let plan = fixture("v1", "tpch_q03.explain");
+    let plan = fixture(Version::V1_5, "tpch_q03.explain");
     let projection = plan
         .nodes
         .iter()
@@ -331,7 +351,7 @@ fn rewrites() {
     assert_eq!(projection.schema, None);
 
     // TOP_N with Offset: Limit (reported rows) over a primary Sort (its input's rows).
-    let plan = fixture("v2", "order_limit_offset.analyze");
+    let plan = fixture(Version::V2_0, "order_limit_offset.analyze");
     let limit = find(&plan, |op| matches!(op, Operator::Limit { .. }));
     let limit = plan.node(limit);
     assert_eq!(
@@ -358,7 +378,7 @@ fn rewrites() {
     assert_eq!(sort.stats, known(1000, 1000));
 
     // A mixed optional scan filter: InexactFilter over a Scan keeping the exact filter.
-    for (version, _) in VERSIONS {
+    for &version in Version::ALL {
         let plan = fixture(version, "mixed_filter.analyze");
         let inexact = find(&plan, |op| matches!(op, Operator::InexactFilter { .. }));
         let scan = plan.node(plan.node(inexact).inputs[0]);

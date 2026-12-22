@@ -4,7 +4,7 @@ use serde_json::{Map, Value};
 
 use super::Error;
 
-/// What differs between DuckDB plan format versions.
+/// What differs between DuckDB versions' plan formats.
 pub(crate) struct FormatSpec {
     /// Key of the ANALYZE operator list on the root object.
     analyze_root_key: &'static str,
@@ -19,7 +19,7 @@ pub(crate) struct FormatSpec {
 }
 
 /// DuckDB 1.5.
-pub(crate) const V1: FormatSpec = FormatSpec {
+pub(crate) const DUCKDB_1_5: FormatSpec = FormatSpec {
     analyze_root_key: "children",
     name_key: "operator_name",
     rows_key: "operator_cardinality",
@@ -28,7 +28,7 @@ pub(crate) const V1: FormatSpec = FormatSpec {
 };
 
 /// DuckDB 2.0.
-pub(crate) const V2: FormatSpec = FormatSpec {
+pub(crate) const DUCKDB_2_0: FormatSpec = FormatSpec {
     analyze_root_key: "operator",
     name_key: "name",
     rows_key: "intermediate_rows",

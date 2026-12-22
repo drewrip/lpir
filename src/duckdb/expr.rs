@@ -1006,7 +1006,7 @@ mod tests {
             ["x BETWEEN 1 AND 2", "y > 3"]
         );
 
-        // V1 splits an expression across list entries at newlines.
+        // DuckDB 1.5 splits an expression across list entries at newlines.
         let entries = vec![
             "CASE WHEN (#1 > 1) THEN (\"error\"('More than one row.".to_string(),
             "Use \"SET x=false\" to revert.')) ELSE #0 END".to_string(),

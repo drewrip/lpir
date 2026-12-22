@@ -70,6 +70,18 @@
 //! nodes, expansion primaries and collapsed nodes. [`verify()`] checks these rules.
 //!
 //! Adapters: [`duckdb`].
+//!
+//! # Example
+//! ```
+//! use lpir::duckdb;
+//! # fn main() -> Result<(), Box<dyn std::error::Error>> {
+//! # let json = r#"[{"name": "DUMMY_SCAN", "children": [], "extra_info": {}}]"#;
+//! // JSON from DuckDB 1.5's `EXPLAIN (FORMAT JSON) ...` or `EXPLAIN (ANALYZE, FORMAT JSON) ...`.
+//! let plan = duckdb::parse(json, "1.5".parse()?)?;
+//! println!("{plan}");
+//! let result = lpir::verify(&plan);
+//! # Ok(()) }
+//! ```
 
 mod display;
 pub mod duckdb;

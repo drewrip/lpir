@@ -2,11 +2,11 @@
 //! output into a [`Plan`].
 //!
 //! # Input
-//! The raw JSON value only (not the CLI's boxed text), with an explicit
-//! [`FormatVersion`]. [`FormatVersion::V1`] was validated against DuckDB 1.5.0 and
-//! [`FormatVersion::V2`] against 2.0.1; other 1.x versions may differ (e.g. 1.0's
-//! ANALYZE format). EXPLAIN vs. ANALYZE is detected from the JSON shape. Only read-only
-//! queries are supported.
+//! The raw JSON value only (not the DuckDB CLI's boxed text), with the [`Version`] of
+//! DuckDB that produced it, e.g. `"1.5".parse()?` or [`Version::V1_5`]. Each version's
+//! JSON format differs; supported are DuckDB 1.5.x and 2.0.x (validated against 1.5.0 and
+//! 2.0.1). The version is never detected. EXPLAIN vs. ANALYZE is detected from the JSON
+//! shape. Only read-only queries are supported.
 //!
 //! The adapter emits names only: every field has an unknown type
 //! ([`crate::schema::unknown_field`]), so its plans always fail [`crate::verify()`]'s schema
@@ -38,7 +38,7 @@
 //! | `INOUT_FUNCTION` | `TableFunction` |
 //! | `UNION` | `Union{all: true}` |
 //!
-//! Wrappers (`EXPLAIN_ANALYZE`, and `RESULT_COLLECTOR` in V2) are dropped. Any other
+//! Wrappers (`EXPLAIN_ANALYZE`, and `RESULT_COLLECTOR` in 2.0) are dropped. Any other
 //! operator, including DML/DDL/`COPY` and recursive CTEs (`REC_CTE`, `REC_CTE_SCAN`, future
 //! work), is [`Error::UnsupportedOperator`].
 //!
@@ -56,9 +56,9 @@
 //!   node gets the reported rows; lower nodes get `Unknown`.
 //! - **`CTE`** (child 0: definition, child 1: consumer) becomes a `Cte` over the
 //!   definition; its `CTE_SCAN`s become edges to it and are recorded on it as elided
-//!   sources, and the consumer takes the `CTE`'s place. V2's internal delim and
+//!   sources, and the consumer takes the `CTE`'s place. 2.0's internal delim and
 //!   grouping-set CTEs are handled the same way. A `CTE` without readers is an error.
-//! - **V1 delim joins** (children: outer input `O`, join `J`, distinct aggregate `D`): `O`
+//! - **1.5 delim joins** (children: outer input `O`, join `J`, distinct aggregate `D`): `O`
 //!   is wrapped in a synthesized `Cte` read by the join and by `D`. `D` becomes an
 //!   `Aggregate` over it; `DELIM_SCAN`s become edges to `D` (wrapped in a synthesized
 //!   `Cte` if read more than once) and are recorded on `D`. The delim join and `J`
@@ -88,12 +88,12 @@
 //! - `rowid` is not listed in scan `Projections`, so a scan schema can be too narrow or
 //!   misnamed (e.g. late materialization in `ORDER BY … LIMIT`).
 //! - Aliases are printed in place of expressions (`a+1 AS x` → `x`); they stay unresolved.
-//! - V1 qualifies sort keys (`x.main.t.b DESC`); V2 doesn't.
+//! - 1.5 qualifies sort keys (`x.main.t.b DESC`); 2.0 doesn't.
 //! - `SUBQUERY` in a filter or join condition refers to an unprinted mark/subquery
 //!   column, so it stays unresolved.
-//! - V2 `#[0.0]` references don't parse, so their expression is `Opaque`.
-//! - V2 compression casts (`CAST(#0 AS SMALLINT)`) look like user casts and are kept.
-//! - Reported rows that aren't output rows (V1 delim joins and `DELIM_SCAN`, `CTE`, V2
+//! - 2.0 `#[0.0]` references don't parse, so their expression is `Opaque`.
+//! - 2.0 compression casts (`CAST(#0 AS SMALLINT)`) look like user casts and are kept.
+//! - Reported rows that aren't output rows (1.5 delim joins and `DELIM_SCAN`, `CTE`, 2.0
 //!   `UNION`) are dropped; a `Union` without figures gets the sum of its inputs.
 //! - SQL `UNION` and `DISTINCT` over `UNION ALL` plan identically, as a distinct
 //!   `Aggregate` over `Union{all: true}`.
@@ -103,6 +103,8 @@ mod expr;
 mod format;
 
 use std::collections::HashMap;
+use std::fmt;
+use std::str::FromStr;
 use std::sync::Arc;
 
 use arrow_schema::{Schema, SchemaRef};
@@ -120,35 +122,67 @@ use crate::plan::{
 };
 use crate::schema::unknown_field;
 
-/// DuckDB plan format version.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum FormatVersion {
-    /// DuckDB 1.x (validated against 1.5.0).
-    V1,
-    /// DuckDB 2.x (validated against 2.0.1).
-    V2,
+/// A supported DuckDB release line.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum Version {
+    /// DuckDB 1.5.x (validated against 1.5.0).
+    V1_5,
+    /// DuckDB 2.0.x (validated against 2.0.1).
+    V2_0,
 }
 
-impl FormatVersion {
-    /// Maps a validated engine version string (from `SELECT version()`) to its format:
-    /// `"v1.5.x"` -> V1, `"v2.0.x"` -> V2. Any other version -> [`Error::UnsupportedVersion`]
-    /// (callers may still pass a `FormatVersion` directly).
-    pub fn from_engine_version(v: &str) -> Result<Self, Error> {
-        let patch = |p: &str| !p.is_empty() && p.bytes().all(|b| b.is_ascii_digit());
-        if v.strip_prefix("v1.5.").is_some_and(patch) {
-            Ok(FormatVersion::V1)
-        } else if v.strip_prefix("v2.0.").is_some_and(patch) {
-            Ok(FormatVersion::V2)
-        } else {
-            Err(Error::UnsupportedVersion(v.to_string()))
+impl Version {
+    /// Every supported version, oldest first.
+    pub const ALL: &[Version] = &[Version::V1_5, Version::V2_0];
+
+    /// The exact release the adapter was validated against, e.g. `"1.5.0"`.
+    pub fn validated_against(self) -> &'static str {
+        match self {
+            Version::V1_5 => "1.5.0",
+            Version::V2_0 => "2.0.1",
+        }
+    }
+
+    /// `major.minor`, e.g. `"1.5"`.
+    fn line(self) -> &'static str {
+        match self {
+            Version::V1_5 => "1.5",
+            Version::V2_0 => "2.0",
         }
     }
 
     fn spec(self) -> &'static format::FormatSpec {
         match self {
-            FormatVersion::V1 => &format::V1,
-            FormatVersion::V2 => &format::V2,
+            Version::V1_5 => &format::DUCKDB_1_5,
+            Version::V2_0 => &format::DUCKDB_2_0,
         }
+    }
+}
+
+/// `major.minor[.patch]` with an optional leading `v`: `"1.5"`, `"1.5.0"` and `"v1.5.3"`
+/// are [`Version::V1_5`]. Anything else is [`Error::UnsupportedVersion`].
+impl FromStr for Version {
+    type Err = Error;
+
+    fn from_str(s: &str) -> Result<Self, Error> {
+        let release = s.strip_prefix('v').unwrap_or(s);
+        let patch = |p: &str| !p.is_empty() && p.bytes().all(|b| b.is_ascii_digit());
+        Version::ALL
+            .iter()
+            .copied()
+            .find(|v| match release.strip_prefix(v.line()) {
+                Some("") => true,
+                Some(rest) => rest.strip_prefix('.').is_some_and(patch),
+                None => false,
+            })
+            .ok_or_else(|| Error::UnsupportedVersion(s.to_string()))
+    }
+}
+
+/// `major.minor`, e.g. `"1.5"`; parses back with [`FromStr`].
+impl fmt::Display for Version {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(self.line())
     }
 }
 
@@ -163,13 +197,14 @@ pub enum Error {
     Format { path: String, message: String },
     #[error("unsupported operator {name} at {path:?}")]
     UnsupportedOperator { path: String, name: String },
-    #[error("unsupported DuckDB version {0}")]
+    /// A version string [`Version`] doesn't accept.
+    #[error("unsupported DuckDB version {0:?}")]
     UnsupportedVersion(String),
 }
 
 /// Parses EXPLAIN or EXPLAIN ANALYZE JSON; the kind is detected from the JSON shape within
 /// the version.
-pub fn parse(json: &str, version: FormatVersion) -> Result<Plan, Error> {
+pub fn parse(json: &str, version: Version) -> Result<Plan, Error> {
     let raw = format::read(json, version.spec())?;
     let mut lowerer = Lowerer::default();
     let root = lowerer.lower(&raw)?;

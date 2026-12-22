@@ -1,0 +1,13 @@
+[package]
+name = "lpir-cli"
+version = "0.1.0"
+edition = "2024"
+
+[[bin]]
+name = "lpir-cli"
+path = "src/main.rs"
+
+[dependencies]
+clap = { version = "4.6.7", features = ["derive"] }
+lpir = { path = ".." }
+serde_json = "1.0.157"

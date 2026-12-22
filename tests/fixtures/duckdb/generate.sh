@@ -1,17 +1,17 @@
 #!/usr/bin/env bash
 # Captures DuckDB EXPLAIN / EXPLAIN ANALYZE JSON fixtures.
-# Usage: generate.sh <duckdb-binary> <v1|v2>
+# Usage: generate.sh <duckdb-binary> <1.5|2.0>
 set -euo pipefail
 
 if [ $# -ne 2 ]; then
-    echo "usage: $0 <duckdb-binary> <v1|v2>" >&2
+    echo "usage: $0 <duckdb-binary> <1.5|2.0>" >&2
     exit 1
 fi
 duckdb=$1
 version=$2
 case $version in
-    v1) flags="" ;;
-    v2) flags="-no-agent" ;;
+    1.5) flags="" ;;
+    2.0) flags="-no-agent" ;;
     *) echo "unknown version: $version" >&2; exit 1 ;;
 esac
 
