@@ -1,0 +1,55 @@
+[
+  {
+    "Plan": {
+      "Node Type": "Index Only Scan",
+      "Parallel Aware": false,
+      "Async Capable": false,
+      "Scan Direction": "Forward",
+      "Index Name": "t_pkey",
+      "Relation Name": "t",
+      "Schema": "public",
+      "Alias": "t",
+      "Startup Cost": 0.28,
+      "Total Cost": 87.38,
+      "Plan Rows": 10,
+      "Plan Width": 36,
+      "Actual Startup Time": 0.030,
+      "Actual Total Time": 0.034,
+      "Actual Rows": 10,
+      "Actual Loops": 1,
+      "Output": ["t.a", "ARRAY(SubPlan 1)"],
+      "Index Cond": "(t.a < 10)",
+      "Rows Removed by Index Recheck": 0,
+      "Heap Fetches": 0,
+      "Plans": [
+        {
+          "Node Type": "Index Scan",
+          "Parent Relationship": "SubPlan",
+          "Subplan Name": "SubPlan 1",
+          "Parallel Aware": false,
+          "Async Capable": false,
+          "Scan Direction": "Forward",
+          "Index Name": "u_a",
+          "Relation Name": "u",
+          "Schema": "public",
+          "Alias": "u",
+          "Startup Cost": 0.28,
+          "Total Cost": 8.29,
+          "Plan Rows": 1,
+          "Plan Width": 8,
+          "Actual Startup Time": 0.001,
+          "Actual Total Time": 0.001,
+          "Actual Rows": 0,
+          "Actual Loops": 10,
+          "Output": ["u.c"],
+          "Index Cond": "(u.a = t.a)",
+          "Rows Removed by Index Recheck": 0
+        }
+      ]
+    },
+    "Planning Time": 0.170,
+    "Triggers": [
+    ],
+    "Execution Time": 0.048
+  }
+]

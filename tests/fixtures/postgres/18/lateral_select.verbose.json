@@ -1,0 +1,67 @@
+[
+  {
+    "Plan": {
+      "Node Type": "Nested Loop",
+      "Parallel Aware": false,
+      "Async Capable": false,
+      "Join Type": "Inner",
+      "Startup Cost": 0.28,
+      "Total Cost": 5.86,
+      "Plan Rows": 20,
+      "Plan Width": 12,
+      "Disabled": false,
+      "Output": ["t.a", "((u.c + (t.a)::double precision))"],
+      "Inner Unique": false,
+      "Plans": [
+        {
+          "Node Type": "Index Only Scan",
+          "Parent Relationship": "Outer",
+          "Parallel Aware": false,
+          "Async Capable": false,
+          "Scan Direction": "Forward",
+          "Index Name": "t_pkey",
+          "Relation Name": "t",
+          "Schema": "public",
+          "Alias": "t",
+          "Startup Cost": 0.28,
+          "Total Cost": 4.45,
+          "Plan Rows": 10,
+          "Plan Width": 4,
+          "Disabled": false,
+          "Output": ["t.a"],
+          "Index Cond": "(t.a < 10)"
+        },
+        {
+          "Node Type": "Limit",
+          "Parent Relationship": "Inner",
+          "Parallel Aware": false,
+          "Async Capable": false,
+          "Startup Cost": 0.00,
+          "Total Cost": 0.12,
+          "Plan Rows": 2,
+          "Plan Width": 8,
+          "Disabled": false,
+          "Output": ["((u.c + (t.a)::double precision))"],
+          "Plans": [
+            {
+              "Node Type": "Seq Scan",
+              "Parent Relationship": "Outer",
+              "Parallel Aware": false,
+              "Async Capable": false,
+              "Relation Name": "u",
+              "Schema": "public",
+              "Alias": "u",
+              "Startup Cost": 0.00,
+              "Total Cost": 20.16,
+              "Plan Rows": 333,
+              "Plan Width": 8,
+              "Disabled": false,
+              "Output": ["(u.c + (t.a)::double precision)"],
+              "Filter": "(u.a < t.a)"
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

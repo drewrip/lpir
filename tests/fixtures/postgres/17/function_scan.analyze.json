@@ -1,0 +1,25 @@
+[
+  {
+    "Plan": {
+      "Node Type": "Function Scan",
+      "Parallel Aware": false,
+      "Async Capable": false,
+      "Function Name": "generate_series",
+      "Alias": "g",
+      "Startup Cost": 0.00,
+      "Total Cost": 0.13,
+      "Plan Rows": 3,
+      "Plan Width": 4,
+      "Actual Startup Time": 0.005,
+      "Actual Total Time": 0.005,
+      "Actual Rows": 7,
+      "Actual Loops": 1,
+      "Filter": "(g > 3)",
+      "Rows Removed by Filter": 3
+    },
+    "Planning Time": 0.027,
+    "Triggers": [
+    ],
+    "Execution Time": 0.018
+  }
+]

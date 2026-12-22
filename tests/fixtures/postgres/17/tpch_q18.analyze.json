@@ -1,0 +1,275 @@
+[
+  {
+    "Plan": {
+      "Node Type": "Limit",
+      "Parallel Aware": false,
+      "Async Capable": false,
+      "Startup Cost": 6125.66,
+      "Total Cost": 6125.91,
+      "Plan Rows": 100,
+      "Plan Width": 71,
+      "Actual Startup Time": 11.847,
+      "Actual Total Time": 11.848,
+      "Actual Rows": 2,
+      "Actual Loops": 1,
+      "Plans": [
+        {
+          "Node Type": "Sort",
+          "Parent Relationship": "Outer",
+          "Parallel Aware": false,
+          "Async Capable": false,
+          "Startup Cost": 6125.66,
+          "Total Cost": 6171.83,
+          "Plan Rows": 18466,
+          "Plan Width": 71,
+          "Actual Startup Time": 11.846,
+          "Actual Total Time": 11.847,
+          "Actual Rows": 2,
+          "Actual Loops": 1,
+          "Sort Key": ["orders.o_totalprice DESC", "orders.o_orderdate"],
+          "Sort Method": "quicksort",
+          "Sort Space Used": 25,
+          "Sort Space Type": "Memory",
+          "Plans": [
+            {
+              "Node Type": "Aggregate",
+              "Strategy": "Hashed",
+              "Partial Mode": "Simple",
+              "Parent Relationship": "Outer",
+              "Parallel Aware": false,
+              "Async Capable": false,
+              "Startup Cost": 5189.08,
+              "Total Cost": 5419.90,
+              "Plan Rows": 18466,
+              "Plan Width": 71,
+              "Actual Startup Time": 11.794,
+              "Actual Total Time": 11.838,
+              "Actual Rows": 2,
+              "Actual Loops": 1,
+              "Group Key": ["customer.c_custkey", "orders.o_orderkey"],
+              "Planned Partitions": 0,
+              "HashAgg Batches": 1,
+              "Peak Memory Usage": 793,
+              "Disk Usage": 0,
+              "Plans": [
+                {
+                  "Node Type": "Hash Join",
+                  "Parent Relationship": "Outer",
+                  "Parallel Aware": false,
+                  "Async Capable": false,
+                  "Join Type": "Inner",
+                  "Startup Cost": 3013.56,
+                  "Total Cost": 5050.58,
+                  "Plan Rows": 18466,
+                  "Plan Width": 44,
+                  "Actual Startup Time": 9.461,
+                  "Actual Total Time": 11.774,
+                  "Actual Rows": 14,
+                  "Actual Loops": 1,
+                  "Inner Unique": true,
+                  "Hash Cond": "(orders.o_custkey = customer.c_custkey)",
+                  "Plans": [
+                    {
+                      "Node Type": "Hash Join",
+                      "Parent Relationship": "Outer",
+                      "Parallel Aware": false,
+                      "Async Capable": false,
+                      "Join Type": "Inner",
+                      "Startup Cost": 2942.81,
+                      "Total Cost": 4931.23,
+                      "Plan Rows": 18466,
+                      "Plan Width": 25,
+                      "Actual Startup Time": 9.318,
+                      "Actual Total Time": 11.630,
+                      "Actual Rows": 14,
+                      "Actual Loops": 1,
+                      "Inner Unique": true,
+                      "Hash Cond": "(lineitem.l_orderkey = orders.o_orderkey)",
+                      "Plans": [
+                        {
+                          "Node Type": "Hash Join",
+                          "Parent Relationship": "Outer",
+                          "Parallel Aware": false,
+                          "Async Capable": false,
+                          "Join Type": "Inner",
+                          "Startup Cost": 2343.31,
+                          "Total Cost": 4279.07,
+                          "Plan Rows": 20057,
+                          "Plan Width": 13,
+                          "Actual Startup Time": 7.989,
+                          "Actual Total Time": 10.299,
+                          "Actual Rows": 14,
+                          "Actual Loops": 1,
+                          "Inner Unique": true,
+                          "Hash Cond": "(lineitem.l_orderkey = lineitem_1.l_orderkey)",
+                          "Plans": [
+                            {
+                              "Node Type": "Seq Scan",
+                              "Parent Relationship": "Outer",
+                              "Parallel Aware": false,
+                              "Async Capable": false,
+                              "Relation Name": "lineitem",
+                              "Alias": "lineitem",
+                              "Startup Cost": 0.00,
+                              "Total Cost": 1777.75,
+                              "Plan Rows": 60175,
+                              "Plan Width": 9,
+                              "Actual Startup Time": 0.001,
+                              "Actual Total Time": 1.183,
+                              "Actual Rows": 60175,
+                              "Actual Loops": 1
+                            },
+                            {
+                              "Node Type": "Hash",
+                              "Parent Relationship": "Inner",
+                              "Parallel Aware": false,
+                              "Async Capable": false,
+                              "Startup Cost": 2285.78,
+                              "Total Cost": 2285.78,
+                              "Plan Rows": 4603,
+                              "Plan Width": 4,
+                              "Actual Startup Time": 7.662,
+                              "Actual Total Time": 7.662,
+                              "Actual Rows": 2,
+                              "Actual Loops": 1,
+                              "Hash Buckets": 8192,
+                              "Original Hash Buckets": 8192,
+                              "Hash Batches": 1,
+                              "Original Hash Batches": 1,
+                              "Peak Memory Usage": 65,
+                              "Plans": [
+                                {
+                                  "Node Type": "Aggregate",
+                                  "Strategy": "Hashed",
+                                  "Partial Mode": "Simple",
+                                  "Parent Relationship": "Outer",
+                                  "Parallel Aware": false,
+                                  "Async Capable": false,
+                                  "Startup Cost": 2078.62,
+                                  "Total Cost": 2285.78,
+                                  "Plan Rows": 4603,
+                                  "Plan Width": 4,
+                                  "Actual Startup Time": 7.060,
+                                  "Actual Total Time": 7.661,
+                                  "Actual Rows": 2,
+                                  "Actual Loops": 1,
+                                  "Group Key": ["lineitem_1.l_orderkey"],
+                                  "Filter": "(sum(lineitem_1.l_quantity) > '300'::numeric)",
+                                  "Planned Partitions": 0,
+                                  "HashAgg Batches": 1,
+                                  "Peak Memory Usage": 6161,
+                                  "Disk Usage": 0,
+                                  "Rows Removed by Filter": 14998,
+                                  "Plans": [
+                                    {
+                                      "Node Type": "Seq Scan",
+                                      "Parent Relationship": "Outer",
+                                      "Parallel Aware": false,
+                                      "Async Capable": false,
+                                      "Relation Name": "lineitem",
+                                      "Alias": "lineitem_1",
+                                      "Startup Cost": 0.00,
+                                      "Total Cost": 1777.75,
+                                      "Plan Rows": 60175,
+                                      "Plan Width": 9,
+                                      "Actual Startup Time": 0.001,
+                                      "Actual Total Time": 1.671,
+                                      "Actual Rows": 60175,
+                                      "Actual Loops": 1
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "Node Type": "Hash",
+                          "Parent Relationship": "Inner",
+                          "Parallel Aware": false,
+                          "Async Capable": false,
+                          "Startup Cost": 412.00,
+                          "Total Cost": 412.00,
+                          "Plan Rows": 15000,
+                          "Plan Width": 20,
+                          "Actual Startup Time": 1.320,
+                          "Actual Total Time": 1.321,
+                          "Actual Rows": 15000,
+                          "Actual Loops": 1,
+                          "Hash Buckets": 16384,
+                          "Original Hash Buckets": 16384,
+                          "Hash Batches": 1,
+                          "Original Hash Batches": 1,
+                          "Peak Memory Usage": 947,
+                          "Plans": [
+                            {
+                              "Node Type": "Seq Scan",
+                              "Parent Relationship": "Outer",
+                              "Parallel Aware": false,
+                              "Async Capable": false,
+                              "Relation Name": "orders",
+                              "Alias": "orders",
+                              "Startup Cost": 0.00,
+                              "Total Cost": 412.00,
+                              "Plan Rows": 15000,
+                              "Plan Width": 20,
+                              "Actual Startup Time": 0.001,
+                              "Actual Total Time": 0.684,
+                              "Actual Rows": 15000,
+                              "Actual Loops": 1
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "Node Type": "Hash",
+                      "Parent Relationship": "Inner",
+                      "Parallel Aware": false,
+                      "Async Capable": false,
+                      "Startup Cost": 52.00,
+                      "Total Cost": 52.00,
+                      "Plan Rows": 1500,
+                      "Plan Width": 23,
+                      "Actual Startup Time": 0.135,
+                      "Actual Total Time": 0.135,
+                      "Actual Rows": 1500,
+                      "Actual Loops": 1,
+                      "Hash Buckets": 2048,
+                      "Original Hash Buckets": 2048,
+                      "Hash Batches": 1,
+                      "Original Hash Batches": 1,
+                      "Peak Memory Usage": 99,
+                      "Plans": [
+                        {
+                          "Node Type": "Seq Scan",
+                          "Parent Relationship": "Outer",
+                          "Parallel Aware": false,
+                          "Async Capable": false,
+                          "Relation Name": "customer",
+                          "Alias": "customer",
+                          "Startup Cost": 0.00,
+                          "Total Cost": 52.00,
+                          "Plan Rows": 1500,
+                          "Plan Width": 23,
+                          "Actual Startup Time": 0.003,
+                          "Actual Total Time": 0.083,
+                          "Actual Rows": 1500,
+                          "Actual Loops": 1
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "Planning Time": 0.585,
+    "Triggers": [
+    ],
+    "Execution Time": 11.937
+  }
+]

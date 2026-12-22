@@ -1,0 +1,169 @@
+[
+  {
+    "Plan": {
+      "Node Type": "Aggregate",
+      "Strategy": "Sorted",
+      "Partial Mode": "Finalize",
+      "Parallel Aware": false,
+      "Async Capable": false,
+      "Startup Cost": 1614.86,
+      "Total Cost": 1615.03,
+      "Plan Rows": 3,
+      "Plan Width": 42,
+      "Actual Startup Time": 3.938,
+      "Actual Total Time": 4.493,
+      "Actual Rows": 3,
+      "Actual Loops": 1,
+      "Output": ["l_returnflag", "count(*)", "sum(l_quantity)"],
+      "Group Key": ["lineitem.l_returnflag"],
+      "Plans": [
+        {
+          "Node Type": "Gather Merge",
+          "Parent Relationship": "Outer",
+          "Parallel Aware": false,
+          "Async Capable": false,
+          "Startup Cost": 1614.86,
+          "Total Cost": 1614.93,
+          "Plan Rows": 6,
+          "Plan Width": 42,
+          "Actual Startup Time": 3.933,
+          "Actual Total Time": 4.487,
+          "Actual Rows": 9,
+          "Actual Loops": 1,
+          "Output": ["l_returnflag", "(PARTIAL count(*))", "(PARTIAL sum(l_quantity))"],
+          "Workers Planned": 2,
+          "Workers Launched": 2,
+          "Plans": [
+            {
+              "Node Type": "Sort",
+              "Parent Relationship": "Outer",
+              "Parallel Aware": false,
+              "Async Capable": false,
+              "Startup Cost": 1614.84,
+              "Total Cost": 1614.85,
+              "Plan Rows": 3,
+              "Plan Width": 42,
+              "Actual Startup Time": 2.550,
+              "Actual Total Time": 2.550,
+              "Actual Rows": 3,
+              "Actual Loops": 3,
+              "Output": ["l_returnflag", "(PARTIAL count(*))", "(PARTIAL sum(l_quantity))"],
+              "Sort Key": ["lineitem.l_returnflag"],
+              "Sort Method": "quicksort",
+              "Sort Space Used": 25,
+              "Sort Space Type": "Memory",
+              "Workers": [
+                {
+                  "Worker Number": 0,
+                  "Actual Startup Time": 1.689,
+                  "Actual Total Time": 1.689,
+                  "Actual Rows": 3,
+                  "Actual Loops": 1,
+                  "Sort Method": "quicksort",
+                  "Sort Space Used": 25,
+                  "Sort Space Type": "Memory"
+                },
+                {
+                  "Worker Number": 1,
+                  "Actual Startup Time": 2.115,
+                  "Actual Total Time": 2.116,
+                  "Actual Rows": 3,
+                  "Actual Loops": 1,
+                  "Sort Method": "quicksort",
+                  "Sort Space Used": 25,
+                  "Sort Space Type": "Memory"
+                }
+              ],
+              "Plans": [
+                {
+                  "Node Type": "Aggregate",
+                  "Strategy": "Hashed",
+                  "Partial Mode": "Partial",
+                  "Parent Relationship": "Outer",
+                  "Parallel Aware": false,
+                  "Async Capable": false,
+                  "Startup Cost": 1614.78,
+                  "Total Cost": 1614.81,
+                  "Plan Rows": 3,
+                  "Plan Width": 42,
+                  "Actual Startup Time": 2.539,
+                  "Actual Total Time": 2.539,
+                  "Actual Rows": 3,
+                  "Actual Loops": 3,
+                  "Output": ["l_returnflag", "PARTIAL count(*)", "PARTIAL sum(l_quantity)"],
+                  "Group Key": ["lineitem.l_returnflag"],
+                  "Planned Partitions": 0,
+                  "HashAgg Batches": 1,
+                  "Peak Memory Usage": 24,
+                  "Disk Usage": 0,
+                  "Workers": [
+                    {
+                      "Worker Number": 0,
+                      "Actual Startup Time": 1.676,
+                      "Actual Total Time": 1.677,
+                      "Actual Rows": 3,
+                      "Actual Loops": 1,
+                      "HashAgg Batches": 1,
+                      "Peak Memory Usage": 24,
+                      "Disk Usage": 0
+                    },
+                    {
+                      "Worker Number": 1,
+                      "Actual Startup Time": 2.103,
+                      "Actual Total Time": 2.103,
+                      "Actual Rows": 3,
+                      "Actual Loops": 1,
+                      "HashAgg Batches": 1,
+                      "Peak Memory Usage": 24,
+                      "Disk Usage": 0
+                    }
+                  ],
+                  "Plans": [
+                    {
+                      "Node Type": "Seq Scan",
+                      "Parent Relationship": "Outer",
+                      "Parallel Aware": true,
+                      "Async Capable": false,
+                      "Relation Name": "lineitem",
+                      "Schema": "public",
+                      "Alias": "lineitem",
+                      "Startup Cost": 0.00,
+                      "Total Cost": 1426.73,
+                      "Plan Rows": 25073,
+                      "Plan Width": 7,
+                      "Actual Startup Time": 0.002,
+                      "Actual Total Time": 0.689,
+                      "Actual Rows": 20058,
+                      "Actual Loops": 3,
+                      "Output": ["l_orderkey", "l_partkey", "l_suppkey", "l_linenumber", "l_quantity", "l_extendedprice", "l_discount", "l_tax", "l_returnflag", "l_linestatus", "l_shipdate", "l_commitdate", "l_receiptdate", "l_shipinstruct", "l_shipmode", "l_comment"],
+                      "Workers": [
+                        {
+                          "Worker Number": 0,
+                          "Actual Startup Time": 0.002,
+                          "Actual Total Time": 0.476,
+                          "Actual Rows": 13324,
+                          "Actual Loops": 1
+                        },
+                        {
+                          "Worker Number": 1,
+                          "Actual Startup Time": 0.002,
+                          "Actual Total Time": 0.578,
+                          "Actual Rows": 15966,
+                          "Actual Loops": 1
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "Planning Time": 0.215,
+    "Triggers": [
+    ],
+    "Execution Time": 4.526
+  }
+]

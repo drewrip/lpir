@@ -1,0 +1,151 @@
+{
+    "total_memory_allocated": 1310720,
+    "total_bytes_written": 0,
+    "total_bytes_read": 0,
+    "system_peak_temp_dir_size": 0,
+    "system_peak_buffer_memory": 1413120,
+    "rows_returned": 0,
+    "result_set_size": 0,
+    "latency": 0.001235667,
+    "wal_replay_entry_count": 0,
+    "extra_info": {},
+    "commit_local_storage_latency": 0.0,
+    "attach_load_storage_latency": 0.0,
+    "query_name": "EXPLAIN (ANALYZE, FORMAT JSON) WITH RECURSIVE r(n) AS (SELECT 1 UNION ALL SELECT n + 1 FROM r WHERE n < 5) SELECT * FROM r",
+    "cpu_time": 0.0013270410000000002,
+    "checkpoint_latency": 0.0,
+    "cumulative_cardinality": 20,
+    "waiting_to_attach_latency": 0.0,
+    "write_to_wal_latency": 0.0,
+    "attach_replay_wal_latency": 0.0,
+    "blocked_thread_time": 0.0,
+    "cumulative_rows_scanned": 0,
+    "children": [
+        {
+            "system_peak_temp_dir_size": 0,
+            "result_set_size": 0,
+            "operator_type": "EXPLAIN_ANALYZE",
+            "operator_timing": 6.249999999999999e-7,
+            "operator_rows_scanned": 0,
+            "extra_info": {},
+            "system_peak_buffer_memory": 0,
+            "cumulative_rows_scanned": 0,
+            "cpu_time": 0.0013270410000000002,
+            "operator_name": "EXPLAIN_ANALYZE",
+            "cumulative_cardinality": 20,
+            "operator_cardinality": 0,
+            "children": [
+                {
+                    "cumulative_cardinality": 20,
+                    "operator_cardinality": 5,
+                    "cumulative_rows_scanned": 0,
+                    "operator_name": "REC_CTE",
+                    "cpu_time": 0.0013264160000000002,
+                    "operator_rows_scanned": 0,
+                    "system_peak_buffer_memory": 0,
+                    "extra_info": {
+                        "CTE Name": "r",
+                        "Table Index": "1",
+                        "Estimated Cardinality": "1001"
+                    },
+                    "operator_timing": 0.0007918740000000001,
+                    "system_peak_temp_dir_size": 0,
+                    "result_set_size": 20,
+                    "operator_type": "RECURSIVE_CTE",
+                    "children": [
+                        {
+                            "system_peak_temp_dir_size": 0,
+                            "result_set_size": 4,
+                            "operator_type": "PROJECTION",
+                            "operator_timing": 2.08e-7,
+                            "operator_rows_scanned": 0,
+                            "extra_info": {
+                                "Projections": "1",
+                                "Estimated Cardinality": "1"
+                            },
+                            "system_peak_buffer_memory": 0,
+                            "cumulative_rows_scanned": 0,
+                            "cpu_time": 7.08e-7,
+                            "operator_name": "PROJECTION",
+                            "cumulative_cardinality": 2,
+                            "operator_cardinality": 1,
+                            "children": [
+                                {
+                                    "cumulative_cardinality": 1,
+                                    "operator_cardinality": 1,
+                                    "cumulative_rows_scanned": 0,
+                                    "operator_name": "DUMMY_SCAN",
+                                    "cpu_time": 5e-7,
+                                    "operator_rows_scanned": 0,
+                                    "system_peak_buffer_memory": 0,
+                                    "extra_info": {},
+                                    "operator_timing": 5e-7,
+                                    "system_peak_temp_dir_size": 0,
+                                    "result_set_size": 4,
+                                    "operator_type": "DUMMY_SCAN",
+                                    "children": []
+                                }
+                            ]
+                        },
+                        {
+                            "system_peak_temp_dir_size": 0,
+                            "result_set_size": 16,
+                            "operator_type": "PROJECTION",
+                            "operator_timing": 0.000223126,
+                            "operator_rows_scanned": 0,
+                            "extra_info": {
+                                "Projections": "(n + 1)",
+                                "Estimated Cardinality": "1"
+                            },
+                            "system_peak_buffer_memory": 0,
+                            "cumulative_rows_scanned": 0,
+                            "cpu_time": 0.0005338340000000001,
+                            "operator_name": "PROJECTION",
+                            "cumulative_cardinality": 13,
+                            "operator_cardinality": 4,
+                            "children": [
+                                {
+                                    "cumulative_cardinality": 9,
+                                    "operator_cardinality": 4,
+                                    "cumulative_rows_scanned": 0,
+                                    "operator_name": "FILTER",
+                                    "cpu_time": 0.00031070800000000003,
+                                    "operator_rows_scanned": 0,
+                                    "system_peak_buffer_memory": 0,
+                                    "extra_info": {
+                                        "Expression": "(n < 5)",
+                                        "Estimated Cardinality": "1"
+                                    },
+                                    "operator_timing": 0.000307082,
+                                    "system_peak_temp_dir_size": 0,
+                                    "result_set_size": 16,
+                                    "operator_type": "FILTER",
+                                    "children": [
+                                        {
+                                            "system_peak_temp_dir_size": 0,
+                                            "result_set_size": 20,
+                                            "operator_type": "RECURSIVE_CTE_SCAN",
+                                            "operator_timing": 0.000003626,
+                                            "operator_rows_scanned": 0,
+                                            "extra_info": {
+                                                "CTE Index": "1",
+                                                "Estimated Cardinality": "1"
+                                            },
+                                            "system_peak_buffer_memory": 0,
+                                            "cumulative_rows_scanned": 0,
+                                            "cpu_time": 0.000003626,
+                                            "operator_name": "REC_CTE_SCAN",
+                                            "cumulative_cardinality": 5,
+                                            "operator_cardinality": 5,
+                                            "children": []
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

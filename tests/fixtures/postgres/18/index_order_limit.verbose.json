@@ -1,0 +1,34 @@
+[
+  {
+    "Plan": {
+      "Node Type": "Limit",
+      "Parallel Aware": false,
+      "Async Capable": false,
+      "Startup Cost": 0.28,
+      "Total Cost": 0.49,
+      "Plan Rows": 5,
+      "Plan Width": 7,
+      "Disabled": false,
+      "Output": ["a", "b"],
+      "Plans": [
+        {
+          "Node Type": "Index Scan",
+          "Parent Relationship": "Outer",
+          "Parallel Aware": false,
+          "Async Capable": false,
+          "Scan Direction": "Forward",
+          "Index Name": "t_pkey",
+          "Relation Name": "t",
+          "Schema": "public",
+          "Alias": "t",
+          "Startup Cost": 0.28,
+          "Total Cost": 43.27,
+          "Plan Rows": 1000,
+          "Plan Width": 7,
+          "Disabled": false,
+          "Output": ["a", "b"]
+        }
+      ]
+    }
+  }
+]

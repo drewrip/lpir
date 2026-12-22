@@ -1,0 +1,6 @@
+@4 Sort: (SubPlan 1)@1 ASC NULLS LAST [est=20 rows=20] <- Sort
+  @3 Projection: t.a@0, $sub[0].max(u.c)@0 [est=20 rows=20] <- synthesized from Index Only Scan
+    @0 Scan: table public.t [t.a] filters=[t.a@0 < 20] [est=20 rows=20] <- Index Only Scan (expanded)
+    subquery[0] ($c1):
+      @2 Aggregate: group_by=[] aggregates=[max(u.c@1)] [rows=20] <- Aggregate
+        @1 Scan: table public.u [u.a, u.c] filters=[u.a@0 = $c1.t.a@0] [rows=0] <- Index Scan

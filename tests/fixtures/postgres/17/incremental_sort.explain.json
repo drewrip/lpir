@@ -1,0 +1,43 @@
+[
+  {
+    "Plan": {
+      "Node Type": "Limit",
+      "Parallel Aware": false,
+      "Async Capable": false,
+      "Startup Cost": 0.33,
+      "Total Cost": 1.21,
+      "Plan Rows": 10,
+      "Plan Width": 7,
+      "Plans": [
+        {
+          "Node Type": "Incremental Sort",
+          "Parent Relationship": "Outer",
+          "Parallel Aware": false,
+          "Async Capable": false,
+          "Startup Cost": 0.33,
+          "Total Cost": 88.28,
+          "Plan Rows": 1000,
+          "Plan Width": 7,
+          "Sort Key": ["a", "b"],
+          "Presorted Key": ["a"],
+          "Plans": [
+            {
+              "Node Type": "Index Scan",
+              "Parent Relationship": "Outer",
+              "Parallel Aware": false,
+              "Async Capable": false,
+              "Scan Direction": "Forward",
+              "Index Name": "t_pkey",
+              "Relation Name": "t",
+              "Alias": "t",
+              "Startup Cost": 0.28,
+              "Total Cost": 43.27,
+              "Plan Rows": 1000,
+              "Plan Width": 7
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

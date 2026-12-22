@@ -5,12 +5,14 @@
 
 mod convert;
 
+use std::fmt::Display;
 use std::path::PathBuf;
 use std::process::ExitCode;
+use std::str::FromStr;
 
 use clap::error::ErrorKind;
 use clap::{Args, CommandFactory, Parser, Subcommand, ValueEnum};
-use lpir::duckdb;
+use lpir::{duckdb, postgres};
 
 #[derive(Parser)]
 #[command(version, about)]
@@ -43,6 +45,22 @@ enum Engine {
             value_parser = parse_duckdb_version
         )]
         engine_version: Option<duckdb::Version>,
+        /// Plan JSON file; `-` or omitted reads stdin.
+        input: Option<PathBuf>,
+    },
+    /// PostgreSQL `EXPLAIN (FORMAT JSON)` output, with or without ANALYZE and VERBOSE.
+    Postgres {
+        /// Print supported PostgreSQL versions and exit.
+        #[arg(long, exclusive = true)]
+        list_versions: bool,
+        /// PostgreSQL version that produced the plan, e.g. 17 or 18.1.
+        #[arg(
+            long,
+            value_name = "VERSION",
+            required_unless_present = "list_versions",
+            value_parser = parse_postgres_version
+        )]
+        engine_version: Option<postgres::Version>,
         /// Plan JSON file; `-` or omitted reads stdin.
         input: Option<PathBuf>,
     },
@@ -84,8 +102,16 @@ impl OutputArgs {
 }
 
 fn parse_duckdb_version(s: &str) -> Result<duckdb::Version, String> {
+    parse_version(s, duckdb::Version::ALL)
+}
+
+fn parse_postgres_version(s: &str) -> Result<postgres::Version, String> {
+    parse_version(s, postgres::Version::ALL)
+}
+
+fn parse_version<V: FromStr<Err: Display> + Display>(s: &str, all: &[V]) -> Result<V, String> {
     s.parse().map_err(|e| {
-        let supported: Vec<_> = duckdb::Version::ALL.iter().map(|v| v.to_string()).collect();
+        let supported: Vec<_> = all.iter().map(|v| v.to_string()).collect();
         format!(
             "{e}; supported: {} (see --list-versions)",
             supported.join(", ")
@@ -102,17 +128,34 @@ fn usage_error(message: &str) -> ! {
 
 fn main() -> ExitCode {
     let Cli::Convert(args) = Cli::parse();
-    if let Engine::Duckdb {
-        list_versions: true,
-        ..
-    } = args.engine
-    {
+    let versions: Option<Vec<(String, &str)>> = match args.engine {
+        Engine::Duckdb {
+            list_versions: true,
+            ..
+        } => Some(
+            duckdb::Version::ALL
+                .iter()
+                .map(|v| (v.to_string(), v.validated_against()))
+                .collect(),
+        ),
+        Engine::Postgres {
+            list_versions: true,
+            ..
+        } => Some(
+            postgres::Version::ALL
+                .iter()
+                .map(|v| (v.to_string(), v.validated_against()))
+                .collect(),
+        ),
+        _ => None,
+    };
+    if let Some(versions) = versions {
         // Output flags given before the engine bypass `exclusive`.
         if args.out != OutputArgs::default() {
             usage_error("--list-versions cannot be combined with other arguments");
         }
-        for v in duckdb::Version::ALL {
-            println!("{v}  (validated against {})", v.validated_against());
+        for (v, validated) in versions {
+            println!("{v}  (validated against {validated})");
         }
         return ExitCode::SUCCESS;
     }

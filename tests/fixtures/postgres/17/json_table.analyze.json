@@ -1,0 +1,23 @@
+[
+  {
+    "Plan": {
+      "Node Type": "Table Function Scan",
+      "Parallel Aware": false,
+      "Async Capable": false,
+      "Table Function Name": "json_table",
+      "Alias": "json_table",
+      "Startup Cost": 0.01,
+      "Total Cost": 1.00,
+      "Plan Rows": 100,
+      "Plan Width": 4,
+      "Actual Startup Time": 0.006,
+      "Actual Total Time": 0.006,
+      "Actual Rows": 2,
+      "Actual Loops": 1
+    },
+    "Planning Time": 0.044,
+    "Triggers": [
+    ],
+    "Execution Time": 0.013
+  }
+]

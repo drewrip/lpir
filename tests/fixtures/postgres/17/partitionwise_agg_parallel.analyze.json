@@ -1,0 +1,238 @@
+[
+  {
+    "Plan": {
+      "Node Type": "Aggregate",
+      "Strategy": "Sorted",
+      "Partial Mode": "Finalize",
+      "Parallel Aware": false,
+      "Async Capable": false,
+      "Startup Cost": 384.30,
+      "Total Cost": 384.92,
+      "Plan Rows": 5,
+      "Plan Width": 20,
+      "Actual Startup Time": 2.169,
+      "Actual Total Time": 2.623,
+      "Actual Rows": 5,
+      "Actual Loops": 1,
+      "Group Key": ["p.g"],
+      "Plans": [
+        {
+          "Node Type": "Gather Merge",
+          "Parent Relationship": "Outer",
+          "Parallel Aware": false,
+          "Async Capable": false,
+          "Startup Cost": 384.30,
+          "Total Cost": 384.65,
+          "Plan Rows": 30,
+          "Plan Width": 20,
+          "Actual Startup Time": 2.167,
+          "Actual Total Time": 2.620,
+          "Actual Rows": 25,
+          "Actual Loops": 1,
+          "Workers Planned": 2,
+          "Workers Launched": 2,
+          "Plans": [
+            {
+              "Node Type": "Sort",
+              "Parent Relationship": "Outer",
+              "Parallel Aware": false,
+              "Async Capable": false,
+              "Startup Cost": 384.28,
+              "Total Cost": 384.31,
+              "Plan Rows": 15,
+              "Plan Width": 20,
+              "Actual Startup Time": 0.863,
+              "Actual Total Time": 0.863,
+              "Actual Rows": 8,
+              "Actual Loops": 3,
+              "Sort Key": ["p.g"],
+              "Sort Method": "quicksort",
+              "Sort Space Used": 25,
+              "Sort Space Type": "Memory",
+              "Workers": [
+                {
+                  "Worker Number": 0,
+                  "Sort Method": "quicksort",
+                  "Sort Space Used": 25,
+                  "Sort Space Type": "Memory"
+                },
+                {
+                  "Worker Number": 1,
+                  "Sort Method": "quicksort",
+                  "Sort Space Used": 25,
+                  "Sort Space Type": "Memory"
+                }
+              ],
+              "Plans": [
+                {
+                  "Node Type": "Append",
+                  "Parent Relationship": "Outer",
+                  "Parallel Aware": true,
+                  "Async Capable": false,
+                  "Startup Cost": 127.92,
+                  "Total Cost": 383.98,
+                  "Plan Rows": 15,
+                  "Plan Width": 20,
+                  "Actual Startup Time": 0.456,
+                  "Actual Total Time": 0.854,
+                  "Actual Rows": 8,
+                  "Actual Loops": 3,
+                  "Workers": [
+                  ],
+                  "Subplans Removed": 0,
+                  "Plans": [
+                    {
+                      "Node Type": "Aggregate",
+                      "Strategy": "Hashed",
+                      "Partial Mode": "Partial",
+                      "Parent Relationship": "Member",
+                      "Parallel Aware": false,
+                      "Async Capable": false,
+                      "Startup Cost": 127.92,
+                      "Total Cost": 127.97,
+                      "Plan Rows": 5,
+                      "Plan Width": 20,
+                      "Actual Startup Time": 0.283,
+                      "Actual Total Time": 0.284,
+                      "Actual Rows": 5,
+                      "Actual Loops": 3,
+                      "Group Key": ["p.g"],
+                      "Planned Partitions": 0,
+                      "HashAgg Batches": 1,
+                      "Peak Memory Usage": 24,
+                      "Disk Usage": 0,
+                      "Workers": [
+                        {
+                          "Worker Number": 0,
+                          "HashAgg Batches": 1,
+                          "Peak Memory Usage": 24,
+                          "Disk Usage": 0
+                        },
+                        {
+                          "Worker Number": 1,
+                          "HashAgg Batches": 1,
+                          "Peak Memory Usage": 24,
+                          "Disk Usage": 0
+                        }
+                      ],
+                      "Plans": [
+                        {
+                          "Node Type": "Seq Scan",
+                          "Parent Relationship": "Outer",
+                          "Parallel Aware": true,
+                          "Async Capable": false,
+                          "Relation Name": "p_1",
+                          "Alias": "p",
+                          "Startup Cost": 0.00,
+                          "Total Cost": 96.67,
+                          "Plan Rows": 4167,
+                          "Plan Width": 8,
+                          "Actual Startup Time": 0.002,
+                          "Actual Total Time": 0.129,
+                          "Actual Rows": 3333,
+                          "Actual Loops": 3,
+                          "Workers": [
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "Node Type": "Aggregate",
+                      "Strategy": "Hashed",
+                      "Partial Mode": "Partial",
+                      "Parent Relationship": "Member",
+                      "Parallel Aware": false,
+                      "Async Capable": false,
+                      "Startup Cost": 127.92,
+                      "Total Cost": 127.97,
+                      "Plan Rows": 5,
+                      "Plan Width": 20,
+                      "Actual Startup Time": 0.839,
+                      "Actual Total Time": 0.839,
+                      "Actual Rows": 5,
+                      "Actual Loops": 1,
+                      "Group Key": ["p_1.g"],
+                      "Planned Partitions": 0,
+                      "HashAgg Batches": 1,
+                      "Peak Memory Usage": 24,
+                      "Disk Usage": 0,
+                      "Workers": [
+                      ],
+                      "Plans": [
+                        {
+                          "Node Type": "Seq Scan",
+                          "Parent Relationship": "Outer",
+                          "Parallel Aware": true,
+                          "Async Capable": false,
+                          "Relation Name": "p_2",
+                          "Alias": "p_1",
+                          "Startup Cost": 0.00,
+                          "Total Cost": 96.67,
+                          "Plan Rows": 4167,
+                          "Plan Width": 8,
+                          "Actual Startup Time": 0.002,
+                          "Actual Total Time": 0.390,
+                          "Actual Rows": 10000,
+                          "Actual Loops": 1,
+                          "Workers": [
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "Node Type": "Aggregate",
+                      "Strategy": "Hashed",
+                      "Partial Mode": "Partial",
+                      "Parent Relationship": "Member",
+                      "Parallel Aware": false,
+                      "Async Capable": false,
+                      "Startup Cost": 127.92,
+                      "Total Cost": 127.97,
+                      "Plan Rows": 5,
+                      "Plan Width": 20,
+                      "Actual Startup Time": 0.870,
+                      "Actual Total Time": 0.871,
+                      "Actual Rows": 5,
+                      "Actual Loops": 1,
+                      "Group Key": ["p_2.g"],
+                      "Planned Partitions": 0,
+                      "HashAgg Batches": 1,
+                      "Peak Memory Usage": 24,
+                      "Disk Usage": 0,
+                      "Workers": [
+                      ],
+                      "Plans": [
+                        {
+                          "Node Type": "Seq Scan",
+                          "Parent Relationship": "Outer",
+                          "Parallel Aware": true,
+                          "Async Capable": false,
+                          "Relation Name": "p_3",
+                          "Alias": "p_2",
+                          "Startup Cost": 0.00,
+                          "Total Cost": 96.67,
+                          "Plan Rows": 4167,
+                          "Plan Width": 8,
+                          "Actual Startup Time": 0.003,
+                          "Actual Total Time": 0.398,
+                          "Actual Rows": 10000,
+                          "Actual Loops": 1,
+                          "Workers": [
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "Planning Time": 0.240,
+    "Triggers": [
+    ],
+    "Execution Time": 2.659
+  }
+]

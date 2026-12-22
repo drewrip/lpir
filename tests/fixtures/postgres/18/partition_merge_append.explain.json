@@ -1,0 +1,76 @@
+[
+  {
+    "Plan": {
+      "Node Type": "Limit",
+      "Parallel Aware": false,
+      "Async Capable": false,
+      "Startup Cost": 0.88,
+      "Total Cost": 1.16,
+      "Plan Rows": 5,
+      "Plan Width": 12,
+      "Disabled": false,
+      "Plans": [
+        {
+          "Node Type": "Merge Append",
+          "Parent Relationship": "Outer",
+          "Parallel Aware": false,
+          "Async Capable": false,
+          "Startup Cost": 0.88,
+          "Total Cost": 1661.67,
+          "Plan Rows": 30000,
+          "Plan Width": 12,
+          "Disabled": false,
+          "Sort Key": ["p.v"],
+          "Subplans Removed": 0,
+          "Plans": [
+            {
+              "Node Type": "Index Scan",
+              "Parent Relationship": "Member",
+              "Parallel Aware": false,
+              "Async Capable": false,
+              "Scan Direction": "Forward",
+              "Index Name": "p_1_v_idx",
+              "Relation Name": "p_1",
+              "Alias": "p_1",
+              "Startup Cost": 0.29,
+              "Total Cost": 424.63,
+              "Plan Rows": 10000,
+              "Plan Width": 12,
+              "Disabled": false
+            },
+            {
+              "Node Type": "Index Scan",
+              "Parent Relationship": "Member",
+              "Parallel Aware": false,
+              "Async Capable": false,
+              "Scan Direction": "Forward",
+              "Index Name": "p_2_v_idx",
+              "Relation Name": "p_2",
+              "Alias": "p_2",
+              "Startup Cost": 0.29,
+              "Total Cost": 424.63,
+              "Plan Rows": 10000,
+              "Plan Width": 12,
+              "Disabled": false
+            },
+            {
+              "Node Type": "Index Scan",
+              "Parent Relationship": "Member",
+              "Parallel Aware": false,
+              "Async Capable": false,
+              "Scan Direction": "Forward",
+              "Index Name": "p_3_v_idx",
+              "Relation Name": "p_3",
+              "Alias": "p_3",
+              "Startup Cost": 0.29,
+              "Total Cost": 424.63,
+              "Plan Rows": 10000,
+              "Plan Width": 12,
+              "Disabled": false
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

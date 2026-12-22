@@ -1,0 +1,24 @@
+[
+  {
+    "Plan": {
+      "Node Type": "Result",
+      "Parallel Aware": false,
+      "Async Capable": false,
+      "Startup Cost": 0.00,
+      "Total Cost": 0.00,
+      "Plan Rows": 0,
+      "Plan Width": 0,
+      "Actual Startup Time": 0.000,
+      "Actual Total Time": 0.000,
+      "Actual Rows": 0.00,
+      "Actual Loops": 1,
+      "Disabled": false,
+      "Output": ["a", "b"],
+      "One-Time Filter": "false"
+    },
+    "Planning Time": 0.083,
+    "Triggers": [
+    ],
+    "Execution Time": 0.012
+  }
+]

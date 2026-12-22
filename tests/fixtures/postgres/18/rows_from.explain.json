@@ -1,0 +1,15 @@
+[
+  {
+    "Plan": {
+      "Node Type": "Function Scan",
+      "Parallel Aware": false,
+      "Async Capable": false,
+      "Alias": "generate_series",
+      "Startup Cost": 0.01,
+      "Total Cost": 0.03,
+      "Plan Rows": 3,
+      "Plan Width": 48,
+      "Disabled": false
+    }
+  }
+]

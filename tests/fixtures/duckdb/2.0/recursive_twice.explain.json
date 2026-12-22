@@ -1,0 +1,89 @@
+[
+    {
+        "name": "CTE",
+        "children": [
+            {
+                "name": "REC_CTE",
+                "children": [
+                    {
+                        "name": "PROJECTION",
+                        "children": [
+                            {
+                                "name": "DUMMY_SCAN",
+                                "children": [],
+                                "extra_info": {}
+                            }
+                        ],
+                        "extra_info": {
+                            "Projections": "1",
+                            "Estimated Cardinality": "1"
+                        }
+                    },
+                    {
+                        "name": "PROJECTION",
+                        "children": [
+                            {
+                                "name": "FILTER",
+                                "children": [
+                                    {
+                                        "name": "REC_CTE_SCAN",
+                                        "children": [],
+                                        "extra_info": {
+                                            "CTE Index": "1",
+                                            "Estimated Cardinality": "1"
+                                        }
+                                    }
+                                ],
+                                "extra_info": {
+                                    "Expression": "(n < 5)",
+                                    "Estimated Cardinality": "1"
+                                }
+                            }
+                        ],
+                        "extra_info": {
+                            "Projections": "(n + 1)",
+                            "Estimated Cardinality": "1"
+                        }
+                    }
+                ],
+                "extra_info": {
+                    "CTE Name": "r",
+                    "Table Index": "1",
+                    "Estimated Cardinality": "1001"
+                }
+            },
+            {
+                "name": "HASH_JOIN",
+                "children": [
+                    {
+                        "name": "CTE_SCAN",
+                        "children": [],
+                        "extra_info": {
+                            "CTE Index": "0",
+                            "Estimated Cardinality": "1001"
+                        }
+                    },
+                    {
+                        "name": "CTE_SCAN",
+                        "children": [],
+                        "extra_info": {
+                            "CTE Index": "0",
+                            "Estimated Cardinality": "1001"
+                        }
+                    }
+                ],
+                "extra_info": {
+                    "Join Type": "INNER",
+                    "Conditions": "n = (n + 1)",
+                    "Estimated Cardinality": "1001"
+                }
+            }
+        ],
+        "extra_info": {
+            "CTE Name": "r",
+            "Table Index": "0",
+            "Execution Mode": "MATERIALIZED",
+            "Estimated Cardinality": "1001"
+        }
+    }
+]

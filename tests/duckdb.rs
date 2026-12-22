@@ -4,8 +4,8 @@ use std::path::{Path, PathBuf};
 
 use lpir::duckdb::{self, Error, Version};
 use lpir::{
-    BinaryOp, Expr, Fetch, Literal, NodeId, Operator, Origin, Plan, Rows, Stats, VerifyErrorKind,
-    verify,
+    BinaryOp, Expr, Fetch, Grouping, Literal, NodeId, Operator, Origin, Plan, Rows, Stats,
+    VerifyErrorKind, verify,
 };
 
 fn dir(version: Version) -> PathBuf {
@@ -14,7 +14,10 @@ fn dir(version: Version) -> PathBuf {
         .join(version.to_string())
 }
 
-/// Every fixture file with its version.
+/// Fixtures that are expected to fail: `POSITIONAL_SCAN` is unsupported.
+const EXPECTED_FAILURES: &str = "positional_join.";
+
+/// Every fixture file with its version, except expected failures.
 fn fixtures() -> Vec<(PathBuf, Version)> {
     let mut all = Vec::new();
     for &version in Version::ALL {
@@ -22,6 +25,7 @@ fn fixtures() -> Vec<(PathBuf, Version)> {
             .unwrap()
             .map(|e| e.unwrap().path())
             .filter(|p| p.extension().is_some_and(|e| e == "json"))
+            .filter(|p| !p.to_string_lossy().contains(EXPECTED_FAILURES))
             .collect();
         files.sort();
         all.extend(files.into_iter().map(|f| (f, version)));
@@ -196,15 +200,135 @@ fn unsupported_operators() {
         "{err}"
     );
 
-    let recursive = r#"[{"name": "REC_CTE", "extra_info": {"CTE Name": "r", "Table Index": "0"},
-        "children": [
-            {"name": "DUMMY_SCAN", "children": [], "extra_info": {}},
-            {"name": "REC_CTE_SCAN", "children": [], "extra_info": {"CTE Index": "0"}}]}]"#;
-    let err = duckdb::parse(recursive, Version::V2_0).unwrap_err();
-    assert!(
-        matches!(&err, Error::UnsupportedOperator { name, .. } if name == "REC_CTE"),
-        "{err}"
+    for &version in Version::ALL {
+        for kind in ["explain", "analyze"] {
+            let path = dir(version).join(format!("{EXPECTED_FAILURES}{kind}.json"));
+            let err = duckdb::parse(&fs::read_to_string(path).unwrap(), version).unwrap_err();
+            assert!(
+                matches!(&err, Error::UnsupportedOperator { name, .. } if name == "POSITIONAL_SCAN"),
+                "{err}"
+            );
+        }
+    }
+
+    // A REC_CTE_SCAN without its REC_CTE, and a REC_CTE without a REC_CTE_SCAN.
+    let scan = r#"{"name": "REC_CTE_SCAN", "children": [], "extra_info": {"CTE Index": "0"}}"#;
+    let dummy = r#"{"name": "DUMMY_SCAN", "children": [], "extra_info": {}}"#;
+    let rec_cte = |step: &str| {
+        format!(
+            r#"[{{"name": "REC_CTE", "extra_info": {{"CTE Name": "r", "Table Index": "0"}},
+                "children": [{dummy}, {step}]}}]"#
+        )
+    };
+    for json in [format!("[{scan}]"), rec_cte(dummy)] {
+        let err = duckdb::parse(&json, Version::V2_0).unwrap_err();
+        assert!(matches!(err, Error::Format { .. }), "{err}");
+    }
+    assert!(duckdb::parse(&rec_cte(scan), Version::V2_0).is_ok());
+}
+
+#[test]
+fn recursive_ctes() {
+    for &version in Version::ALL {
+        for name in [
+            "recursive_union_all.analyze",
+            "recursive_union.analyze",
+            "recursive_twice.analyze",
+        ] {
+            let plan = fixture(version, name);
+            let union = find(&plan, |op| matches!(op, Operator::RecursiveUnion { .. }));
+            let node = plan.node(union);
+            let Operator::RecursiveUnion { id, mode: None } = node.op else {
+                panic!("{version}/{name}: mode reported")
+            };
+            let base = plan.node(node.inputs[0]);
+            assert!(
+                matches!(base.op, Operator::Projection { .. }),
+                "{version}/{name}"
+            );
+            let (Some(Rows::Known(rows)), Some(Rows::Known(base_rows))) =
+                (node.stats.actual_rows, base.stats.actual_rows)
+            else {
+                panic!("{version}/{name}: rows missing")
+            };
+            assert!(rows >= base_rows, "{version}/{name}");
+
+            // Exactly one WorkTable, in the step.
+            let tables: Vec<_> = (0..plan.nodes.len())
+                .filter(|&i| plan.nodes[i].op == Operator::WorkTable { id })
+                .collect();
+            assert_eq!(tables.len(), 1, "{version}/{name}");
+            let mut step = vec![node.inputs[1]];
+            let mut found = false;
+            while let Some(i) = step.pop() {
+                found |= i.0 == tables[0];
+                step.extend(&plan.node(i).inputs);
+            }
+            assert!(found, "{version}/{name}");
+        }
+        // Read twice: the union is under a shared Cte.
+        let plan = fixture(version, "recursive_twice.analyze");
+        let union = find(&plan, |op| matches!(op, Operator::RecursiveUnion { .. }));
+        let cte = parents(&plan)[union.0][0];
+        assert!(matches!(plan.nodes[cte].op, Operator::Cte { .. }));
+        assert_eq!(parents(&plan)[cte].len(), 2);
+    }
+}
+
+fn aggregates(plan: &Plan) -> Vec<(&str, &Grouping, bool)> {
+    plan.nodes
+        .iter()
+        .filter_map(|n| {
+            let Operator::Aggregate { grouping, .. } = &n.op else {
+                return None;
+            };
+            let Origin::Engine { sources, .. } = &n.origin else {
+                return None;
+            };
+            let name = sources.iter().find(|s| !s.elided).unwrap().name.as_str();
+            Some((name, grouping, n.schema.is_some()))
+        })
+        .collect()
+}
+
+#[test]
+fn duckdb_1_5_grouping_sets() {
+    let v = Version::V1_5;
+    // Printed like GROUP BY a, b: the sets and GROUPING() columns are unknown.
+    for name in ["grouping_sets", "grouping_rollup", "grouping_cube"] {
+        let plan = fixture(v, &format!("{name}.analyze"));
+        assert_eq!(
+            aggregates(&plan),
+            [("HASH_GROUP_BY", &Grouping::Unknown, false)],
+            "{name}"
+        );
+    }
+    // Proven single: perfect hash, compressed materialization, the delim join's D.
+    let plan = fixture(v, "tpch_q01.analyze");
+    assert_eq!(
+        aggregates(&plan),
+        [("PERFECT_HASH_GROUP_BY", &Grouping::Single, true)]
     );
+    let plan = fixture(v, "tpch_q03.analyze");
+    assert_eq!(
+        aggregates(&plan),
+        [("HASH_GROUP_BY", &Grouping::Single, true)]
+    );
+    let plan = fixture(v, "correlated_exists.analyze");
+    assert_eq!(
+        aggregates(&plan),
+        [("HASH_GROUP_BY", &Grouping::Single, true)]
+    );
+
+    // 2.0 spells grouping sets out as CTEs and a UNION.
+    for (path, version) in fixtures() {
+        if version == Version::V2_0 {
+            let plan = duckdb::parse(&fs::read_to_string(&path).unwrap(), version).unwrap();
+            for (_, grouping, _) in aggregates(&plan) {
+                assert_eq!(grouping, &Grouping::Single, "{}", path.display());
+            }
+        }
+    }
 }
 
 #[test]
@@ -321,10 +445,12 @@ fn binding() {
     assert!(matches!(&exprs[..], [Expr::Cast { expr, .. }] if **expr == Expr::Column(0)));
 
     // A whole-text match binds to the aggregate output.
-    let plan = fixture(Version::V1_5, "tpch_q21.analyze");
-    let sort = find(&plan, |op| matches!(op, Operator::Sort { .. }));
-    let Operator::Sort { order_by } = &plan.node(sort).op else {
-        unreachable!()
+    let json = r##"[{"name": "ORDER_BY", "extra_info": {"Order By": "count_star() DESC"}, "children": [
+        {"name": "PERFECT_HASH_GROUP_BY", "extra_info": {"Groups": "#0", "Aggregates": "count_star()"}, "children": [
+            {"name": "SEQ_SCAN", "children": [], "extra_info": {"Table": "t", "Projections": "a"}}]}]}]"##;
+    let plan = duckdb::parse(json, Version::V1_5).unwrap();
+    let Operator::Sort { order_by } = &plan.node(plan.root).op else {
+        panic!("expected a sort")
     };
     assert_eq!(order_by[0].expr, Expr::Column(1));
     assert!(!order_by[0].ascending);

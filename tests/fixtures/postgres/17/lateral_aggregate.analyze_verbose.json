@@ -1,0 +1,88 @@
+[
+  {
+    "Plan": {
+      "Node Type": "Nested Loop",
+      "Parallel Aware": false,
+      "Async Capable": false,
+      "Join Type": "Inner",
+      "Startup Cost": 19.61,
+      "Total Cost": 197.97,
+      "Plan Rows": 10,
+      "Plan Width": 12,
+      "Actual Startup Time": 0.075,
+      "Actual Total Time": 0.454,
+      "Actual Rows": 10,
+      "Actual Loops": 1,
+      "Output": ["t.a", "(sum(u.c))"],
+      "Inner Unique": false,
+      "Plans": [
+        {
+          "Node Type": "Index Only Scan",
+          "Parent Relationship": "Outer",
+          "Parallel Aware": false,
+          "Async Capable": false,
+          "Scan Direction": "Forward",
+          "Index Name": "t_pkey",
+          "Relation Name": "t",
+          "Schema": "public",
+          "Alias": "t",
+          "Startup Cost": 0.28,
+          "Total Cost": 4.45,
+          "Plan Rows": 10,
+          "Plan Width": 4,
+          "Actual Startup Time": 0.023,
+          "Actual Total Time": 0.023,
+          "Actual Rows": 10,
+          "Actual Loops": 1,
+          "Output": ["t.a"],
+          "Index Cond": "(t.a < 10)",
+          "Rows Removed by Index Recheck": 0,
+          "Heap Fetches": 0
+        },
+        {
+          "Node Type": "Aggregate",
+          "Strategy": "Plain",
+          "Partial Mode": "Simple",
+          "Parent Relationship": "Inner",
+          "Parallel Aware": false,
+          "Async Capable": false,
+          "Startup Cost": 19.33,
+          "Total Cost": 19.34,
+          "Plan Rows": 1,
+          "Plan Width": 8,
+          "Actual Startup Time": 0.043,
+          "Actual Total Time": 0.043,
+          "Actual Rows": 1,
+          "Actual Loops": 10,
+          "Output": ["sum(u.c)"],
+          "Plans": [
+            {
+              "Node Type": "Seq Scan",
+              "Parent Relationship": "Outer",
+              "Parallel Aware": false,
+              "Async Capable": false,
+              "Relation Name": "u",
+              "Schema": "public",
+              "Alias": "u",
+              "Startup Cost": 0.00,
+              "Total Cost": 18.50,
+              "Plan Rows": 333,
+              "Plan Width": 8,
+              "Actual Startup Time": 0.000,
+              "Actual Total Time": 0.023,
+              "Actual Rows": 997,
+              "Actual Loops": 10,
+              "Output": ["u.a", "u.c"],
+              "Filter": "(u.a > t.a)",
+              "Rows Removed by Filter": 3
+            }
+          ]
+        }
+      ]
+    },
+    "Planning Time": 0.234,
+    "Triggers": [
+    ],
+    "Execution Time": 0.473
+  }
+]

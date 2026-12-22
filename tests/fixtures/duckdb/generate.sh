@@ -83,3 +83,8 @@ capture asof_join "SELECT * FROM t ASOF JOIN u ON t.a >= u.a"
 capture positional_join "SELECT * FROM t POSITIONAL JOIN u"
 capture values "VALUES (1, 'x'), (2, 'y')" explain-only
 capture cast_alias "SELECT CAST(a AS BIGINT) AS x, b::VARCHAR AS y, a * 2 FROM t"
+capture grouping_rollup "SELECT a, b, count(*) FROM t GROUP BY ROLLUP (a, b)"
+capture grouping_cube "SELECT a, b, count(*), GROUPING(a, b) FROM t GROUP BY CUBE (a, b)"
+capture recursive_union_all "WITH RECURSIVE r(n) AS (SELECT 1 UNION ALL SELECT n + 1 FROM r WHERE n < 5) SELECT * FROM r"
+capture recursive_union "WITH RECURSIVE r(n) AS (SELECT 1 UNION SELECT (n + 1) % 4 FROM r) SELECT * FROM r"
+capture recursive_twice "WITH RECURSIVE r(n) AS (SELECT 1 UNION ALL SELECT n + 1 FROM r WHERE n < 5) SELECT * FROM r r1 JOIN r r2 ON r1.n = r2.n + 1"

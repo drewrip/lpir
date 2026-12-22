@@ -1,0 +1,11 @@
+@10 Limit [est=10] <- Limit
+  @9 Sort: sum((lineitem.l_extendedprice * ('1'::numeric - lineitem.l_discount)))@1 DESC NULLS FIRST, orders.o_orderdate@2 ASC NULLS LAST [est=3515] <- Sort
+    @8 Projection: lineitem.l_orderkey@0, sum((lineitem.l_extendedprice * ('1'::numeric - lineitem.l_discount)))@3, orders.o_orderdate@1, orders.o_shippriority@2 [est=3515] <- synthesized from Aggregate
+      @7 Aggregate: group_by=[lineitem.l_orderkey@0, orders.o_orderdate@1, orders.o_shippriority@2] aggregates=[sum(lineitem.l_extendedprice@3 * (1 - lineitem.l_discount@4))] [est=3515] <- Aggregate (expanded)
+        @6 Projection: lineitem.l_orderkey@3, orders.o_orderdate@0, orders.o_shippriority@1, lineitem.l_extendedprice@8, lineitem.l_discount@9 [est=3515] <- synthesized from Nested Loop
+          @5 Join: Inner dependent $c1 [est=3515] <- Nested Loop (expanded)
+            @3 Projection: orders.o_orderdate@4, orders.o_shippriority@7, orders.o_orderkey@0 [est=1635] <- synthesized from Hash Join
+              @2 Join: Inner on=[orders.o_custkey@1 = customer.c_custkey@0] [est=1635] <- Hash Join (expanded)
+                @0 Scan: table public.orders [orders.o_orderkey, orders.o_custkey, orders.o_orderstatus, orders.o_totalprice, orders.o_orderdate, orders.o_orderpriority, orders.o_clerk, orders.o_shippriority, orders.o_comment] filters=[orders.o_orderdate@4 < CAST('1995-03-15' AS Date32)] [est=7277] <- Seq Scan
+                @1 Scan: table public.customer [customer.c_custkey] filters=[customer.c_mktsegment = CAST('BUILDING' AS Utf8)] [est=337] <- Hash(elided), Seq Scan
+            @4 Scan: table public.lineitem [lineitem.l_orderkey, lineitem.l_partkey, lineitem.l_suppkey, lineitem.l_linenumber, lineitem.l_quantity, lineitem.l_extendedprice, lineitem.l_discount, lineitem.l_tax, lineitem.l_returnflag, lineitem.l_linestatus, lineitem.l_shipdate, lineitem.l_commitdate, lineitem.l_receiptdate, lineitem.l_shipinstruct, lineitem.l_shipmode, lineitem.l_comment] filters=[lineitem.l_orderkey@0 = $c1.orders.o_orderkey@2, lineitem.l_shipdate@10 > CAST('1995-03-15' AS Date32)] <- Index Scan

@@ -1,0 +1,82 @@
+[
+  {
+    "Plan": {
+      "Node Type": "Nested Loop",
+      "Parallel Aware": false,
+      "Async Capable": false,
+      "Join Type": "Inner",
+      "Startup Cost": 0.55,
+      "Total Cost": 12.72,
+      "Plan Rows": 6,
+      "Plan Width": 12,
+      "Actual Startup Time": 0.006,
+      "Actual Total Time": 0.008,
+      "Actual Rows": 6,
+      "Actual Loops": 1,
+      "Inner Unique": false,
+      "Plans": [
+        {
+          "Node Type": "Index Only Scan",
+          "Parent Relationship": "Outer",
+          "Parallel Aware": false,
+          "Async Capable": false,
+          "Scan Direction": "Forward",
+          "Index Name": "t_pkey",
+          "Relation Name": "t",
+          "Alias": "t",
+          "Startup Cost": 0.28,
+          "Total Cost": 4.33,
+          "Plan Rows": 3,
+          "Plan Width": 4,
+          "Actual Startup Time": 0.001,
+          "Actual Total Time": 0.001,
+          "Actual Rows": 3,
+          "Actual Loops": 1,
+          "Index Cond": "(a < 3)",
+          "Rows Removed by Index Recheck": 0,
+          "Heap Fetches": 0
+        },
+        {
+          "Node Type": "Materialize",
+          "Parent Relationship": "Inner",
+          "Parallel Aware": false,
+          "Async Capable": false,
+          "Startup Cost": 0.28,
+          "Total Cost": 8.32,
+          "Plan Rows": 2,
+          "Plan Width": 8,
+          "Actual Startup Time": 0.002,
+          "Actual Total Time": 0.002,
+          "Actual Rows": 2,
+          "Actual Loops": 3,
+          "Plans": [
+            {
+              "Node Type": "Index Scan",
+              "Parent Relationship": "Outer",
+              "Parallel Aware": false,
+              "Async Capable": false,
+              "Scan Direction": "Forward",
+              "Index Name": "u_a",
+              "Relation Name": "u",
+              "Alias": "u",
+              "Startup Cost": 0.28,
+              "Total Cost": 8.31,
+              "Plan Rows": 2,
+              "Plan Width": 8,
+              "Actual Startup Time": 0.003,
+              "Actual Total Time": 0.003,
+              "Actual Rows": 2,
+              "Actual Loops": 1,
+              "Index Cond": "(a < 4)",
+              "Rows Removed by Index Recheck": 0
+            }
+          ]
+        }
+      ]
+    },
+    "Planning Time": 0.235,
+    "Triggers": [
+    ],
+    "Execution Time": 0.024
+  }
+]

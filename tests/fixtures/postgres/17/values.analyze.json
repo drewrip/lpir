@@ -1,0 +1,22 @@
+[
+  {
+    "Plan": {
+      "Node Type": "Values Scan",
+      "Parallel Aware": false,
+      "Async Capable": false,
+      "Alias": "*VALUES*",
+      "Startup Cost": 0.00,
+      "Total Cost": 0.03,
+      "Plan Rows": 2,
+      "Plan Width": 36,
+      "Actual Startup Time": 0.007,
+      "Actual Total Time": 0.007,
+      "Actual Rows": 2,
+      "Actual Loops": 1
+    },
+    "Planning Time": 0.026,
+    "Triggers": [
+    ],
+    "Execution Time": 0.015
+  }
+]

@@ -1,0 +1,48 @@
+[
+  {
+    "Plan": {
+      "Node Type": "Aggregate",
+      "Strategy": "Plain",
+      "Partial Mode": "Simple",
+      "Parallel Aware": false,
+      "Async Capable": false,
+      "Startup Cost": 2535.93,
+      "Total Cost": 2535.95,
+      "Plan Rows": 1,
+      "Plan Width": 32,
+      "Actual Startup Time": 3.102,
+      "Actual Total Time": 3.102,
+      "Actual Rows": 1.00,
+      "Actual Loops": 1,
+      "Disabled": false,
+      "Output": ["sum((l_extendedprice * l_discount))"],
+      "Plans": [
+        {
+          "Node Type": "Seq Scan",
+          "Parent Relationship": "Outer",
+          "Parallel Aware": false,
+          "Async Capable": false,
+          "Relation Name": "lineitem",
+          "Schema": "public",
+          "Alias": "lineitem",
+          "Startup Cost": 0.00,
+          "Total Cost": 2529.94,
+          "Plan Rows": 1199,
+          "Plan Width": 12,
+          "Actual Startup Time": 0.008,
+          "Actual Total Time": 3.030,
+          "Actual Rows": 1191.00,
+          "Actual Loops": 1,
+          "Disabled": false,
+          "Output": ["l_orderkey", "l_partkey", "l_suppkey", "l_linenumber", "l_quantity", "l_extendedprice", "l_discount", "l_tax", "l_returnflag", "l_linestatus", "l_shipdate", "l_commitdate", "l_receiptdate", "l_shipinstruct", "l_shipmode", "l_comment"],
+          "Filter": "((lineitem.l_shipdate >= '1994-01-01'::date) AND (lineitem.l_shipdate < '1995-01-01'::date) AND (lineitem.l_discount >= 0.05) AND (lineitem.l_discount <= 0.07) AND (lineitem.l_quantity < '24'::numeric))",
+          "Rows Removed by Filter": 58984
+        }
+      ]
+    },
+    "Planning Time": 0.189,
+    "Triggers": [
+    ],
+    "Execution Time": 3.114
+  }
+]

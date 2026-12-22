@@ -24,10 +24,11 @@
 //! | `HASH_JOIN`, `NESTED_LOOP_JOIN`, `PIECEWISE_MERGE_JOIN`, `BLOCKWISE_NL_JOIN`, `IE_JOIN` | `Join` |
 //! | `CROSS_PRODUCT` | `Join{Inner}` without conditions |
 //! | `ASOF_JOIN` | `AsOfJoin` |
-//! | `POSITIONAL_SCAN` | `PositionalJoin` |
 //! | `LEFT_DELIM_JOIN`, `RIGHT_DELIM_JOIN` | `Join` + synthesized `Cte` |
 //! | `DELIM_SCAN`, `CTE_SCAN` | elided: an edge to the result they read |
 //! | `CTE` | `Cte` |
+//! | `REC_CTE` | `RecursiveUnion{mode: None}` |
+//! | `REC_CTE_SCAN` | `WorkTable` |
 //! | `HASH_GROUP_BY`, `PERFECT_HASH_GROUP_BY`, `UNGROUPED_AGGREGATE` | `Aggregate` |
 //! | `WINDOW`, `STREAMING_WINDOW` | `Window` |
 //! | `ORDER_BY` | `Sort` |
@@ -39,8 +40,8 @@
 //! | `UNION` | `Union{all: true}` |
 //!
 //! Wrappers (`EXPLAIN_ANALYZE`, and `RESULT_COLLECTOR` in 2.0) are dropped. Any other
-//! operator, including DML/DDL/`COPY` and recursive CTEs (`REC_CTE`, `REC_CTE_SCAN`, future
-//! work), is [`Error::UnsupportedOperator`].
+//! operator, including DML/DDL/`COPY`, `POSITIONAL_SCAN` (position isn't a logical
+//! property) and other recursive operators, is [`Error::UnsupportedOperator`].
 //!
 //! # Rewrites
 //! - **Identity projections** (items `#0 … #n-1` after compress/decompress stripping, over
@@ -65,6 +66,10 @@
 //!   collapse into one `Join`, with `J`'s placeholder for `O` (input 0 for
 //!   `LEFT_DELIM_JOIN`, input 1 for `RIGHT_DELIM_JOIN`) elided into it. A delim join
 //!   without `DELIM_SCAN` is an error.
+//!
+//! - **`REC_CTE`** (children: base, step) becomes a `RecursiveUnion` over both; each
+//!   `REC_CTE_SCAN` whose `CTE Index` is the union's `Table Index` becomes a `WorkTable`
+//!   with the union's schema. Unmatched scans and unions without scans are errors.
 //!
 //! # Binding
 //! Expressions are bound against the input row. Only *trusted* field names are bound:
@@ -98,16 +103,23 @@
 //! - SQL `UNION` and `DISTINCT` over `UNION ALL` plan identically, as a distinct
 //!   `Aggregate` over `Union{all: true}`.
 //! - Joins and `ORDER_BY` may drop columns, so their output schema is `None`.
+//! - 1.5 prints `GROUP BY a, b` and `GROUPING SETS`/`ROLLUP`/`CUBE` over the same columns
+//!   identically, without `GROUPING()` columns. A 1.5 aggregate is `Grouping::Single` only
+//!   if it has no groups or provably one set (`PERFECT_HASH_GROUP_BY`, compressed-
+//!   materialization projections around a `HASH_GROUP_BY`, a delim join's `D`); otherwise
+//!   it is `Grouping::Unknown` with schema `None`. 2.0 spells grouping sets out as CTEs and
+//!   a `UNION`, so its aggregates are `Single`.
+//! - Recursion modes (`UNION`, `UNION ALL`, `USING KEY`) print identically, so `mode` is
+//!   `None`.
 
 mod expr;
 mod format;
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::fmt;
 use std::str::FromStr;
-use std::sync::Arc;
 
-use arrow_schema::{Schema, SchemaRef};
+use arrow_schema::SchemaRef;
 use serde_json::Value;
 
 use self::expr::{
@@ -116,11 +128,11 @@ use self::expr::{
 };
 use self::format::{RawNode, format_error};
 use crate::expr::{BinaryOp, Expr, Literal, SortExpr};
+use crate::lower::{known, lower_stats, schema_of, sum, unknown};
 use crate::plan::{
-    Fetch, JoinCondition, JoinType, NodeId, Operator, Origin, Plan, PlanNode, Rows, ScanSource,
-    SourceOperator, Stats,
+    Fetch, Grouping, JoinCondition, JoinType, NodeId, Operator, Origin, Plan, PlanNode,
+    RecursionId, Rows, ScanSource, SourceOperator, Stats,
 };
-use crate::schema::unknown_field;
 
 /// A supported DuckDB release line.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -206,7 +218,18 @@ pub enum Error {
 /// the version.
 pub fn parse(json: &str, version: Version) -> Result<Plan, Error> {
     let raw = format::read(json, version.spec())?;
-    let mut lowerer = Lowerer::default();
+    let mut lowerer = Lowerer {
+        version,
+        nodes: Vec::new(),
+        ctes: HashMap::new(),
+        delims: HashMap::new(),
+        recursions: HashMap::new(),
+        next_recursion: 1,
+        single_set: match version {
+            Version::V1_5 => single_set_aggregates(&raw),
+            Version::V2_0 => HashSet::new(),
+        },
+    };
     let root = lowerer.lower(&raw)?;
     Ok(Plan {
         engine: "duckdb".to_string(),
@@ -510,33 +533,6 @@ fn reported(raw: &RawNode) -> Result<Stats, Error> {
     })
 }
 
-/// `Unknown` for each figure in `stats`.
-fn unknown(stats: Stats) -> Stats {
-    Stats {
-        estimated_rows: stats.estimated_rows.map(|_| Rows::Unknown),
-        actual_rows: stats.actual_rows.map(|_| Rows::Unknown),
-    }
-}
-
-/// The `Known` figures of `stats` (an exact derivation from them).
-fn known(stats: Stats) -> Stats {
-    let k = |r: Option<Rows>| r.filter(|r| matches!(r, Rows::Known(_)));
-    Stats {
-        estimated_rows: k(stats.estimated_rows),
-        actual_rows: k(stats.actual_rows),
-    }
-}
-
-/// For a lower node of an expansion: the exact figures where `exact` has them, otherwise
-/// `Unknown` where the expanded operator reported a figure.
-fn lower_stats(exact: Stats, reported: Stats) -> Stats {
-    let (exact, unknown) = (known(exact), unknown(reported));
-    Stats {
-        estimated_rows: exact.estimated_rows.or(unknown.estimated_rows),
-        actual_rows: exact.actual_rows.or(unknown.actual_rows),
-    }
-}
-
 fn source(raw: &RawNode, elided: bool) -> Result<SourceOperator, Error> {
     Ok(SourceOperator {
         name: raw.name.clone(),
@@ -564,14 +560,6 @@ fn synthesized(raw: &RawNode) -> Origin {
     Origin::Synthesized {
         expanded_from: raw.name.clone(),
     }
-}
-
-fn schema_of(names: Option<Vec<String>>) -> Option<SchemaRef> {
-    names.map(|n| {
-        Arc::new(Schema::new(
-            n.into_iter().map(unknown_field).collect::<Vec<_>>(),
-        ))
-    })
 }
 
 fn join_type(raw: &RawNode) -> Result<JoinType, Error> {
@@ -607,11 +595,53 @@ fn count_delim_scans(raw: &RawNode, index: &str) -> usize {
             .sum::<usize>()
 }
 
-#[derive(Default)]
+/// The paths of 1.5 `HASH_GROUP_BY`s proven to have a single grouping set: those reading
+/// or feeding compressed-materialization projections, which DuckDB 1.5 only adds around
+/// aggregates with at most one grouping set.
+fn single_set_aggregates(root: &RawNode) -> HashSet<String> {
+    fn items_contain(raw: &RawNode, needle: &str) -> bool {
+        raw.name == "PROJECTION"
+            && raw_list(raw, "Projections")
+                .ok()
+                .flatten()
+                .is_some_and(|items| items.iter().any(|i| i.contains(needle)))
+    }
+    fn walk(raw: &RawNode, parent: Option<&RawNode>, out: &mut HashSet<String>) {
+        if raw.name == "HASH_GROUP_BY"
+            && (raw
+                .children
+                .first()
+                .is_some_and(|c| items_contain(c, "__internal_compress_"))
+                || parent.is_some_and(|p| items_contain(p, "__internal_decompress_")))
+        {
+            out.insert(raw.path.clone());
+        }
+        for c in &raw.children {
+            walk(c, Some(raw), out);
+        }
+    }
+    let mut out = HashSet::new();
+    walk(root, None, &mut out);
+    out
+}
+
+/// A `REC_CTE` whose step is being lowered.
+struct Recursion {
+    id: RecursionId,
+    schema: Option<SchemaRef>,
+    trusted: Vec<bool>,
+    readers: usize,
+}
+
 struct Lowerer {
+    version: Version,
     nodes: Vec<PlanNode>,
     ctes: HashMap<String, Shared>,
     delims: HashMap<String, Shared>,
+    recursions: HashMap<String, Recursion>,
+    next_recursion: u32,
+    /// See [`single_set_aggregates`].
+    single_set: HashSet<String>,
 }
 
 impl Lowerer {
@@ -626,6 +656,7 @@ impl Lowerer {
         self.nodes.push(PlanNode {
             op,
             inputs,
+            subqueries: Vec::new(),
             schema,
             stats,
             origin,
@@ -722,6 +753,7 @@ impl Lowerer {
                     join_type,
                     on,
                     filter,
+                    correlation: None,
                 };
                 Ok(self.opaque_out(op, vec![left.id, right.id], reported(raw)?, mapped(raw)?))
             }
@@ -732,6 +764,7 @@ impl Lowerer {
                     join_type: JoinType::Inner,
                     on: Vec::new(),
                     filter: Vec::new(),
+                    correlation: None,
                 };
                 Ok(self.opaque_out(op, vec![left.id, right.id], reported(raw)?, mapped(raw)?))
             }
@@ -751,22 +784,15 @@ impl Lowerer {
                 let op = Operator::AsOfJoin { join_type, on };
                 Ok(self.opaque_out(op, vec![left.id, right.id], reported(raw)?, mapped(raw)?))
             }
-            "POSITIONAL_SCAN" => {
-                let inputs = self.lower_all(raw, 2)?;
-                Ok(self.opaque_out(
-                    Operator::PositionalJoin,
-                    inputs,
-                    reported(raw)?,
-                    mapped(raw)?,
-                ))
-            }
             "LEFT_DELIM_JOIN" | "RIGHT_DELIM_JOIN" => self.delim_join(raw),
             "CTE" => self.cte(raw),
+            "REC_CTE" => self.rec_cte(raw),
+            "REC_CTE_SCAN" => self.rec_cte_scan(raw),
             "CTE_SCAN" => self.reader(raw, "CTE Index", false),
             "DELIM_SCAN" => self.reader(raw, "Delim Index", true),
             _ if AGGREGATES.contains(&name) => {
                 let input = self.lower_child(raw)?;
-                self.aggregate(raw, &input)
+                self.aggregate(raw, &input, false)
             }
             "WINDOW" | "STREAMING_WINDOW" => self.window(raw),
             "ORDER_BY" => {
@@ -963,7 +989,8 @@ impl Lowerer {
         })
     }
 
-    fn aggregate(&mut self, raw: &RawNode, input: &Out) -> Result<Out, Error> {
+    /// `single_set`: the aggregate is known to have one grouping set.
+    fn aggregate(&mut self, raw: &RawNode, input: &Out, single_set: bool) -> Result<Out, Error> {
         let scope = self.scope(input, false);
         let bind = |key| -> Result<Vec<BoundItem>, Error> {
             Ok(list(raw, key)?
@@ -973,17 +1000,31 @@ impl Lowerer {
                 .collect())
         };
         let (groups, aggs) = (bind("Groups")?, bind("Aggregates")?);
-        let names = groups
-            .iter()
-            .chain(&aggs)
-            .map(|it| it.name.clone())
-            .collect();
+        // 1.5 prints grouping sets like a plain GROUP BY, without GROUPING() columns.
+        let grouping = if self.version == Version::V2_0
+            || single_set
+            || groups.is_empty()
+            || raw.name == "PERFECT_HASH_GROUP_BY"
+            || self.single_set.contains(&raw.path)
+        {
+            Grouping::Single
+        } else {
+            Grouping::Unknown
+        };
+        let names = (grouping == Grouping::Single).then(|| {
+            groups
+                .iter()
+                .chain(&aggs)
+                .map(|it| it.name.clone())
+                .collect::<Option<Vec<_>>>()
+        });
         let trusted = groups.iter().chain(&aggs).map(|it| it.trusted).collect();
         let op = Operator::Aggregate {
             group_by: groups.into_iter().map(|it| it.expr).collect(),
-            aggregates: aggs.into_iter().map(|it| it.expr).collect(),
+            aggregates: Some(aggs.into_iter().map(|it| it.expr).collect()),
+            grouping,
         };
-        self.with_items(raw, op, input, names, trusted)
+        self.with_items(raw, op, input, names.flatten(), trusted)
     }
 
     fn window(&mut self, raw: &RawNode) -> Result<Out, Error> {
@@ -1005,7 +1046,7 @@ impl Lowerer {
             .chain(items.iter().map(|it| it.trusted))
             .collect();
         let op = Operator::Window {
-            exprs: items.into_iter().map(|it| it.expr).collect(),
+            exprs: Some(items.into_iter().map(|it| it.expr).collect()),
         };
         self.with_items(raw, op, &input, names, trusted)
     }
@@ -1081,18 +1122,11 @@ impl Lowerer {
     fn union(&mut self, raw: &RawNode) -> Result<Out, Error> {
         let inputs = self.lower_all(raw, 2)?;
         let mut stats = reported(raw)?;
-        let sum = |figure: fn(&Stats) -> Option<Rows>| -> Option<Rows> {
-            let mut total = 0u64;
-            for id in &inputs {
-                match figure(&self.node(*id).stats) {
-                    Some(Rows::Known(n)) => total = total.checked_add(n)?,
-                    _ => return None,
-                }
-            }
-            Some(Rows::Known(total))
+        let total = |figure: fn(&Stats) -> Option<Rows>| {
+            sum(inputs.iter().map(|id| figure(&self.node(*id).stats)))
         };
-        stats.estimated_rows = stats.estimated_rows.or_else(|| sum(|s| s.estimated_rows));
-        stats.actual_rows = stats.actual_rows.or_else(|| sum(|s| s.actual_rows));
+        stats.estimated_rows = stats.estimated_rows.or_else(|| total(|s| s.estimated_rows));
+        stats.actual_rows = stats.actual_rows.or_else(|| total(|s| s.actual_rows));
         let schema = self.node(inputs[0]).schema.clone();
         let id = self.push(
             Operator::Union { all: true },
@@ -1171,6 +1205,66 @@ impl Lowerer {
         Ok(out)
     }
 
+    /// `REC_CTE` (children: base, step) becomes a `RecursiveUnion`; its `REC_CTE_SCAN`s
+    /// become `WorkTable`s.
+    fn rec_cte(&mut self, raw: &RawNode) -> Result<Out, Error> {
+        let [base, step] = children::<2>(raw)?;
+        let index = required(raw, "Table Index")?.to_string();
+        let id = RecursionId(self.next_recursion);
+        self.next_recursion += 1;
+        let base = self.lower(base)?;
+        let schema = self.node(base.id).schema.clone();
+        let recursion = Recursion {
+            id,
+            schema: schema.clone(),
+            trusted: base.trusted.clone(),
+            readers: 0,
+        };
+        let outer = self.recursions.insert(index.clone(), recursion);
+        let step = self.lower(step);
+        let recursion = match outer {
+            Some(outer) => self.recursions.insert(index, outer),
+            None => self.recursions.remove(&index),
+        };
+        let step = step?;
+        if recursion.is_none_or(|r| r.readers == 0) {
+            return Err(format_error(&raw.path, "REC_CTE has no REC_CTE_SCAN"));
+        }
+        let op = Operator::RecursiveUnion { id, mode: None };
+        let id = self.push(
+            op,
+            vec![base.id, step.id],
+            schema,
+            reported(raw)?,
+            mapped(raw)?,
+        );
+        Ok(Out {
+            id,
+            trusted: base.trusted,
+            shared: false,
+        })
+    }
+
+    fn rec_cte_scan(&mut self, raw: &RawNode) -> Result<Out, Error> {
+        children::<0>(raw)?;
+        let index = required(raw, "CTE Index")?;
+        let recursion = self.recursions.get_mut(index).ok_or_else(|| {
+            format_error(
+                &key_path(raw, "CTE Index"),
+                format!("no REC_CTE for CTE Index {index}"),
+            )
+        })?;
+        recursion.readers += 1;
+        let op = Operator::WorkTable { id: recursion.id };
+        let (schema, trusted) = (recursion.schema.clone(), recursion.trusted.clone());
+        let id = self.push(op, Vec::new(), schema, reported(raw)?, mapped(raw)?);
+        Ok(Out {
+            id,
+            trusted,
+            shared: false,
+        })
+    }
+
     /// An elided `CTE_SCAN` or `DELIM_SCAN`: an edge to the shared result it reads.
     fn reader(&mut self, raw: &RawNode, key: &str, delim: bool) -> Result<Out, Error> {
         children::<0>(raw)?;
@@ -1228,7 +1322,8 @@ impl Lowerer {
                 "expected a distinct aggregate without children",
             ));
         }
-        let d = self.aggregate(distinct, &o_shared)?;
+        // DuckDB generates D with a single grouping set.
+        let d = self.aggregate(distinct, &o_shared, true)?;
         let scans = count_delim_scans(join, &index);
         if scans == 0 {
             return Err(format_error(&raw.path, "delim join has no DELIM_SCAN"));
@@ -1278,6 +1373,7 @@ impl Lowerer {
             join_type,
             on,
             filter,
+            correlation: None,
         };
         let (outer, inner) = (reported(raw)?, reported(join)?);
         let stats = Stats {

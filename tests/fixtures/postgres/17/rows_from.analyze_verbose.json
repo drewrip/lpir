@@ -1,0 +1,24 @@
+[
+  {
+    "Plan": {
+      "Node Type": "Function Scan",
+      "Parallel Aware": false,
+      "Async Capable": false,
+      "Alias": "generate_series",
+      "Startup Cost": 0.01,
+      "Total Cost": 0.03,
+      "Plan Rows": 3,
+      "Plan Width": 48,
+      "Actual Startup Time": 0.010,
+      "Actual Total Time": 0.011,
+      "Actual Rows": 3,
+      "Actual Loops": 1,
+      "Output": ["generate_series", "a", "b", "ordinality"],
+      "Function Call": "generate_series(1, 3), json_to_record('{\"a\": 1, \"b\": \"x\"}'::json)"
+    },
+    "Planning Time": 0.045,
+    "Triggers": [
+    ],
+    "Execution Time": 0.028
+  }
+]

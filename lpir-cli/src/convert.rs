@@ -5,7 +5,7 @@ use std::fs;
 use std::io::{self, Read, Write};
 use std::path::Path;
 
-use lpir::{Plan, duckdb};
+use lpir::{Plan, duckdb, postgres};
 
 use crate::{Emit, Engine, OutputArgs};
 
@@ -46,6 +46,15 @@ fn ingest(engine: &Engine) -> Result<Plan, Box<dyn Error>> {
             let version = engine_version.ok_or("--engine-version is required")?;
             let json = read_input(input.as_deref())?;
             Ok(duckdb::parse(&json, version)?)
+        }
+        Engine::Postgres {
+            engine_version,
+            input,
+            ..
+        } => {
+            let version = engine_version.ok_or("--engine-version is required")?;
+            let json = read_input(input.as_deref())?;
+            Ok(postgres::parse(&json, version)?)
         }
     }
 }

@@ -1,0 +1,72 @@
+[
+  {
+    "Plan": {
+      "Node Type": "Merge Join",
+      "Parallel Aware": false,
+      "Async Capable": false,
+      "Join Type": "Inner",
+      "Startup Cost": 0.55,
+      "Total Cost": 79.30,
+      "Plan Rows": 1000,
+      "Plan Width": 19,
+      "Actual Startup Time": 0.007,
+      "Actual Total Time": 0.123,
+      "Actual Rows": 500.00,
+      "Actual Loops": 1,
+      "Disabled": false,
+      "Output": ["t.a", "t.b", "u.a", "u.c"],
+      "Inner Unique": false,
+      "Merge Cond": "(t.a = u.a)",
+      "Plans": [
+        {
+          "Node Type": "Index Scan",
+          "Parent Relationship": "Outer",
+          "Parallel Aware": false,
+          "Async Capable": false,
+          "Scan Direction": "Forward",
+          "Index Name": "t_pkey",
+          "Relation Name": "t",
+          "Schema": "public",
+          "Alias": "t",
+          "Startup Cost": 0.28,
+          "Total Cost": 43.27,
+          "Plan Rows": 1000,
+          "Plan Width": 7,
+          "Actual Startup Time": 0.003,
+          "Actual Total Time": 0.045,
+          "Actual Rows": 1000.00,
+          "Actual Loops": 1,
+          "Disabled": false,
+          "Output": ["t.a", "t.b"],
+          "Index Searches": 1
+        },
+        {
+          "Node Type": "Index Scan",
+          "Parent Relationship": "Inner",
+          "Parallel Aware": false,
+          "Async Capable": false,
+          "Scan Direction": "Forward",
+          "Index Name": "u_a",
+          "Relation Name": "u",
+          "Schema": "public",
+          "Alias": "u",
+          "Startup Cost": 0.28,
+          "Total Cost": 44.27,
+          "Plan Rows": 1000,
+          "Plan Width": 12,
+          "Actual Startup Time": 0.003,
+          "Actual Total Time": 0.025,
+          "Actual Rows": 501.00,
+          "Actual Loops": 1,
+          "Disabled": false,
+          "Output": ["u.a", "u.c"],
+          "Index Searches": 1
+        }
+      ]
+    },
+    "Planning Time": 0.329,
+    "Triggers": [
+    ],
+    "Execution Time": 0.151
+  }
+]

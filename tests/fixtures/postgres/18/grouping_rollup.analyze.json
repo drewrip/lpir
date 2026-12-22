@@ -1,0 +1,123 @@
+[
+  {
+    "Plan": {
+      "Node Type": "Aggregate",
+      "Strategy": "Mixed",
+      "Partial Mode": "Simple",
+      "Parallel Aware": false,
+      "Async Capable": false,
+      "Startup Cost": 27.50,
+      "Total Cost": 73.74,
+      "Plan Rows": 1008,
+      "Plan Width": 23,
+      "Actual Startup Time": 0.200,
+      "Actual Total Time": 0.228,
+      "Actual Rows": 508.00,
+      "Actual Loops": 1,
+      "Disabled": false,
+      "Grouping Sets": [
+        {
+          "Hash Keys": [
+            ["t.b", "u.c"]
+          ]
+        },
+        {
+          "Hash Keys": [
+            ["t.b"]
+          ]
+        },
+        {
+          "Group Keys": [
+            []
+          ]
+        }
+      ],
+      "Planned Partitions": 0,
+      "HashAgg Batches": 1,
+      "Peak Memory Usage": 97,
+      "Disk Usage": 0,
+      "Plans": [
+        {
+          "Node Type": "Hash Join",
+          "Parent Relationship": "Outer",
+          "Parallel Aware": false,
+          "Async Capable": false,
+          "Join Type": "Inner",
+          "Startup Cost": 27.50,
+          "Total Cost": 46.14,
+          "Plan Rows": 1000,
+          "Plan Width": 11,
+          "Actual Startup Time": 0.073,
+          "Actual Total Time": 0.142,
+          "Actual Rows": 500.00,
+          "Actual Loops": 1,
+          "Disabled": false,
+          "Inner Unique": true,
+          "Hash Cond": "(u.a = t.a)",
+          "Plans": [
+            {
+              "Node Type": "Seq Scan",
+              "Parent Relationship": "Outer",
+              "Parallel Aware": false,
+              "Async Capable": false,
+              "Relation Name": "u",
+              "Alias": "u",
+              "Startup Cost": 0.00,
+              "Total Cost": 16.00,
+              "Plan Rows": 1000,
+              "Plan Width": 12,
+              "Actual Startup Time": 0.002,
+              "Actual Total Time": 0.022,
+              "Actual Rows": 1000.00,
+              "Actual Loops": 1,
+              "Disabled": false
+            },
+            {
+              "Node Type": "Hash",
+              "Parent Relationship": "Inner",
+              "Parallel Aware": false,
+              "Async Capable": false,
+              "Startup Cost": 15.00,
+              "Total Cost": 15.00,
+              "Plan Rows": 1000,
+              "Plan Width": 7,
+              "Actual Startup Time": 0.064,
+              "Actual Total Time": 0.064,
+              "Actual Rows": 1000.00,
+              "Actual Loops": 1,
+              "Disabled": false,
+              "Hash Buckets": 1024,
+              "Original Hash Buckets": 1024,
+              "Hash Batches": 1,
+              "Original Hash Batches": 1,
+              "Peak Memory Usage": 48,
+              "Plans": [
+                {
+                  "Node Type": "Seq Scan",
+                  "Parent Relationship": "Outer",
+                  "Parallel Aware": false,
+                  "Async Capable": false,
+                  "Relation Name": "t",
+                  "Alias": "t",
+                  "Startup Cost": 0.00,
+                  "Total Cost": 15.00,
+                  "Plan Rows": 1000,
+                  "Plan Width": 7,
+                  "Actual Startup Time": 0.002,
+                  "Actual Total Time": 0.030,
+                  "Actual Rows": 1000.00,
+                  "Actual Loops": 1,
+                  "Disabled": false
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "Planning Time": 0.271,
+    "Triggers": [
+    ],
+    "Execution Time": 0.272
+  }
+]

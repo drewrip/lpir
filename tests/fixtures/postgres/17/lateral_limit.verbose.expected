@@ -1,0 +1,5 @@
+@4 Join: Inner dependent $c1 [est=10] <- Nested Loop
+  @0 Scan: table public.t [t.a] filters=[t.a@0 < 10] [est=10] <- Index Only Scan
+  @3 Limit <- Limit
+    @2 Sort: u.c@0 ASC NULLS LAST <- Sort
+      @1 Scan: table public.u [u.c] filters=[u.a = $c1.t.a@0] <- Index Scan

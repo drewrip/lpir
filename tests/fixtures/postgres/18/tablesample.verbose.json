@@ -1,0 +1,21 @@
+[
+  {
+    "Plan": {
+      "Node Type": "Sample Scan",
+      "Parallel Aware": false,
+      "Async Capable": false,
+      "Relation Name": "t",
+      "Schema": "public",
+      "Alias": "t",
+      "Startup Cost": 0.00,
+      "Total Cost": 6.00,
+      "Plan Rows": 100,
+      "Plan Width": 7,
+      "Disabled": false,
+      "Output": ["a", "b"],
+      "Sampling Method": "bernoulli",
+      "Sampling Parameters": ["'10'::real"],
+      "Repeatable Seed": "'42'::double precision"
+    }
+  }
+]

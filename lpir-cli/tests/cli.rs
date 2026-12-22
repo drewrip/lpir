@@ -212,3 +212,54 @@ fn malformed_json_fails_without_output() {
     );
     assert!(!out.exists());
 }
+
+fn pg_fixture(version: &str, name: &str) -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../tests/fixtures/postgres")
+        .join(version)
+        .join(name)
+}
+
+/// Runs `convert postgres` with `args`; returns exit code, stdout and stderr.
+fn postgres(args: &[&str]) -> (i32, String, String) {
+    let out = run(&[&["convert", "postgres"], args].concat(), None);
+    (
+        out.status.code().unwrap(),
+        String::from_utf8(out.stdout).unwrap(),
+        String::from_utf8(out.stderr).unwrap(),
+    )
+}
+
+#[test]
+fn postgres_pretty_and_versions() {
+    for version in ["17", "18"] {
+        let input = pg_fixture(version, "tpch_q03.analyze_verbose.json");
+        let expected =
+            fs::read_to_string(pg_fixture(version, "tpch_q03.analyze_verbose.expected")).unwrap();
+        let (code, stdout, stderr) = postgres(&["--engine-version", version, path(&input)]);
+        assert_eq!(code, 0, "{stderr}");
+        assert_eq!(stdout, expected, "{version}");
+        for alias in [format!("{version}.4"), format!("v{version}")] {
+            assert_eq!(
+                postgres(&["--engine-version", &alias, path(&input)]).1,
+                expected
+            );
+        }
+    }
+
+    let (code, stdout, _) = postgres(&["--list-versions"]);
+    assert_eq!(code, 0);
+    assert_eq!(
+        stdout,
+        "17  (validated against 17.12)\n18  (validated against 18.1)\n"
+    );
+    assert_eq!(
+        postgres(&["--list-versions", "--engine-version", "18"]).0,
+        2
+    );
+
+    let (code, _, stderr) = postgres(&["--engine-version", "16", "plan.json"]);
+    assert_eq!(code, 2);
+    assert!(stderr.contains("17, 18"), "{stderr}");
+    assert!(stderr.contains("--list-versions"), "{stderr}");
+}

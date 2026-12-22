@@ -1,0 +1,28 @@
+[
+  {
+    "Plan": {
+      "Node Type": "Table Function Scan",
+      "Parallel Aware": false,
+      "Async Capable": false,
+      "Table Function Name": "json_table",
+      "Alias": "json_table",
+      "Startup Cost": 0.01,
+      "Total Cost": 1.00,
+      "Plan Rows": 100,
+      "Plan Width": 4,
+      "Actual Startup Time": 0.004,
+      "Actual Total Time": 0.004,
+      "Actual Rows": 2.00,
+      "Actual Loops": 1,
+      "Disabled": false,
+      "Output": ["a"],
+      "Table Function Call": "JSON_TABLE('[{\"a\": 1}, {\"a\": 2}]'::jsonb, '$[*]' AS json_table_path_0 COLUMNS (a integer PATH '$.\"a\"'))",
+      "Storage": "Memory",
+      "Maximum Storage": 17
+    },
+    "Planning Time": 0.053,
+    "Triggers": [
+    ],
+    "Execution Time": 0.012
+  }
+]

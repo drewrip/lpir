@@ -1,0 +1,95 @@
+[
+  {
+    "Plan": {
+      "Node Type": "Limit",
+      "Parallel Aware": false,
+      "Async Capable": false,
+      "Startup Cost": 0.88,
+      "Total Cost": 1.16,
+      "Plan Rows": 5,
+      "Plan Width": 12,
+      "Actual Startup Time": 0.017,
+      "Actual Total Time": 0.021,
+      "Actual Rows": 5,
+      "Actual Loops": 1,
+      "Plans": [
+        {
+          "Node Type": "Merge Append",
+          "Parent Relationship": "Outer",
+          "Parallel Aware": false,
+          "Async Capable": false,
+          "Startup Cost": 0.88,
+          "Total Cost": 1661.67,
+          "Plan Rows": 30000,
+          "Plan Width": 12,
+          "Actual Startup Time": 0.016,
+          "Actual Total Time": 0.021,
+          "Actual Rows": 5,
+          "Actual Loops": 1,
+          "Sort Key": ["p.v"],
+          "Subplans Removed": 0,
+          "Plans": [
+            {
+              "Node Type": "Index Scan",
+              "Parent Relationship": "Member",
+              "Parallel Aware": false,
+              "Async Capable": false,
+              "Scan Direction": "Forward",
+              "Index Name": "p_1_v_idx",
+              "Relation Name": "p_1",
+              "Alias": "p_1",
+              "Startup Cost": 0.29,
+              "Total Cost": 424.63,
+              "Plan Rows": 10000,
+              "Plan Width": 12,
+              "Actual Startup Time": 0.006,
+              "Actual Total Time": 0.010,
+              "Actual Rows": 5,
+              "Actual Loops": 1
+            },
+            {
+              "Node Type": "Index Scan",
+              "Parent Relationship": "Member",
+              "Parallel Aware": false,
+              "Async Capable": false,
+              "Scan Direction": "Forward",
+              "Index Name": "p_2_v_idx",
+              "Relation Name": "p_2",
+              "Alias": "p_2",
+              "Startup Cost": 0.29,
+              "Total Cost": 424.63,
+              "Plan Rows": 10000,
+              "Plan Width": 12,
+              "Actual Startup Time": 0.004,
+              "Actual Total Time": 0.004,
+              "Actual Rows": 1,
+              "Actual Loops": 1
+            },
+            {
+              "Node Type": "Index Scan",
+              "Parent Relationship": "Member",
+              "Parallel Aware": false,
+              "Async Capable": false,
+              "Scan Direction": "Forward",
+              "Index Name": "p_3_v_idx",
+              "Relation Name": "p_3",
+              "Alias": "p_3",
+              "Startup Cost": 0.29,
+              "Total Cost": 424.63,
+              "Plan Rows": 10000,
+              "Plan Width": 12,
+              "Actual Startup Time": 0.006,
+              "Actual Total Time": 0.006,
+              "Actual Rows": 1,
+              "Actual Loops": 1
+            }
+          ]
+        }
+      ]
+    },
+    "Planning Time": 0.270,
+    "Triggers": [
+    ],
+    "Execution Time": 0.035
+  }
+]

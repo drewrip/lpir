@@ -1,0 +1,61 @@
+[
+  {
+    "Plan": {
+      "Node Type": "Bitmap Heap Scan",
+      "Parallel Aware": false,
+      "Async Capable": false,
+      "Relation Name": "t",
+      "Schema": "public",
+      "Alias": "t",
+      "Startup Cost": 8.70,
+      "Total Cost": 14.03,
+      "Plan Rows": 16,
+      "Plan Width": 7,
+      "Disabled": false,
+      "Output": ["a", "b"],
+      "Recheck Cond": "((t.a < 10) OR (t.a > 990))",
+      "Filter": "(t.b <> 'b3'::text)",
+      "Plans": [
+        {
+          "Node Type": "BitmapOr",
+          "Parent Relationship": "Outer",
+          "Parallel Aware": false,
+          "Async Capable": false,
+          "Startup Cost": 8.70,
+          "Total Cost": 8.70,
+          "Plan Rows": 19,
+          "Plan Width": 0,
+          "Disabled": false,
+          "Plans": [
+            {
+              "Node Type": "Bitmap Index Scan",
+              "Parent Relationship": "Member",
+              "Parallel Aware": false,
+              "Async Capable": false,
+              "Index Name": "t_pkey",
+              "Startup Cost": 0.00,
+              "Total Cost": 4.35,
+              "Plan Rows": 10,
+              "Plan Width": 0,
+              "Disabled": false,
+              "Index Cond": "(t.a < 10)"
+            },
+            {
+              "Node Type": "Bitmap Index Scan",
+              "Parent Relationship": "Member",
+              "Parallel Aware": false,
+              "Async Capable": false,
+              "Index Name": "t_pkey",
+              "Startup Cost": 0.00,
+              "Total Cost": 4.34,
+              "Plan Rows": 9,
+              "Plan Width": 0,
+              "Disabled": false,
+              "Index Cond": "(t.a > 990)"
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

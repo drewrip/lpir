@@ -1,0 +1,111 @@
+[
+  {
+    "Plan": {
+      "Node Type": "Nested Loop",
+      "Parallel Aware": false,
+      "Async Capable": false,
+      "Join Type": "Inner",
+      "Startup Cost": 0.83,
+      "Total Cost": 91.41,
+      "Plan Rows": 5,
+      "Plan Width": 15,
+      "Output": ["t1.a", "u.c", "t2.b"],
+      "Inner Unique": false,
+      "Plans": [
+        {
+          "Node Type": "Index Scan",
+          "Parent Relationship": "Outer",
+          "Parallel Aware": false,
+          "Async Capable": false,
+          "Scan Direction": "Forward",
+          "Index Name": "t_pkey",
+          "Relation Name": "t",
+          "Schema": "public",
+          "Alias": "t1",
+          "Startup Cost": 0.28,
+          "Total Cost": 8.36,
+          "Plan Rows": 5,
+          "Plan Width": 7,
+          "Output": ["t1.a", "t1.b"],
+          "Index Cond": "(t1.a < 5)"
+        },
+        {
+          "Node Type": "Limit",
+          "Parent Relationship": "Inner",
+          "Parallel Aware": false,
+          "Async Capable": false,
+          "Startup Cost": 0.55,
+          "Total Cost": 16.60,
+          "Plan Rows": 1,
+          "Plan Width": 11,
+          "Output": ["u.c", "t2.b"],
+          "Plans": [
+            {
+              "Node Type": "Nested Loop",
+              "Parent Relationship": "Outer",
+              "Parallel Aware": false,
+              "Async Capable": false,
+              "Join Type": "Inner",
+              "Startup Cost": 0.55,
+              "Total Cost": 16.60,
+              "Plan Rows": 1,
+              "Plan Width": 11,
+              "Output": ["u.c", "t2.b"],
+              "Inner Unique": false,
+              "Plans": [
+                {
+                  "Node Type": "Index Scan",
+                  "Parent Relationship": "Outer",
+                  "Parallel Aware": false,
+                  "Async Capable": false,
+                  "Scan Direction": "Forward",
+                  "Index Name": "u_a",
+                  "Relation Name": "u",
+                  "Schema": "public",
+                  "Alias": "u",
+                  "Startup Cost": 0.28,
+                  "Total Cost": 8.29,
+                  "Plan Rows": 1,
+                  "Plan Width": 12,
+                  "Output": ["u.a", "u.c"],
+                  "Index Cond": "(u.a = (t1.a + 2))"
+                },
+                {
+                  "Node Type": "Limit",
+                  "Parent Relationship": "Inner",
+                  "Parallel Aware": false,
+                  "Async Capable": false,
+                  "Startup Cost": 0.28,
+                  "Total Cost": 8.29,
+                  "Plan Rows": 1,
+                  "Plan Width": 3,
+                  "Output": ["t2.b"],
+                  "Plans": [
+                    {
+                      "Node Type": "Index Scan",
+                      "Parent Relationship": "Outer",
+                      "Parallel Aware": false,
+                      "Async Capable": false,
+                      "Scan Direction": "Forward",
+                      "Index Name": "t_pkey",
+                      "Relation Name": "t",
+                      "Schema": "public",
+                      "Alias": "t2",
+                      "Startup Cost": 0.28,
+                      "Total Cost": 8.29,
+                      "Plan Rows": 1,
+                      "Plan Width": 3,
+                      "Output": ["t2.b"],
+                      "Index Cond": "(t2.a = u.a)",
+                      "Filter": "(t2.b <> t1.b)"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

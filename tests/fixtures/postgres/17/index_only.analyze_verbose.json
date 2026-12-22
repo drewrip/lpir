@@ -1,0 +1,30 @@
+[
+  {
+    "Plan": {
+      "Node Type": "Index Only Scan",
+      "Parallel Aware": false,
+      "Async Capable": false,
+      "Scan Direction": "Forward",
+      "Index Name": "t_pkey",
+      "Relation Name": "t",
+      "Schema": "public",
+      "Alias": "t",
+      "Startup Cost": 0.28,
+      "Total Cost": 5.15,
+      "Plan Rows": 50,
+      "Plan Width": 4,
+      "Actual Startup Time": 0.023,
+      "Actual Total Time": 0.024,
+      "Actual Rows": 50,
+      "Actual Loops": 1,
+      "Output": ["a"],
+      "Index Cond": "(t.a < 50)",
+      "Rows Removed by Index Recheck": 0,
+      "Heap Fetches": 0
+    },
+    "Planning Time": 0.122,
+    "Triggers": [
+    ],
+    "Execution Time": 0.036
+  }
+]

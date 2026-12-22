@@ -3,29 +3,56 @@
 //! A plan renders as an indented tree from the root, one line per node:
 //! `@<id> <Operator>: <args> [est=<n> rows=<n>] <- <origin>`. `None` figures are omitted
 //! and `Unknown` renders as `?`. A `Cte` already printed renders as `@<id> (shared)`.
-//! Columns render as `name@i` when the input schema is known, otherwise `#i`.
+//! Subquery inputs render below a node's inputs as `subquery[k] ($cN):` (correlation only
+//! if correlated), with the subquery's tree below.
+//!
+//! Columns render as `name@i` when the input schema is known, otherwise `#i`; outer
+//! columns as `$cN.name@i` / `$cN#i`; subquery columns as `$sub[k].name@i` /
+//! `$sub[k]#i`. Unreported aggregates, window expressions and `Distinct` keys render as
+//! `?`.
 
+use std::collections::HashMap;
 use std::fmt::{self, Write};
 
-use crate::expr::{BinaryOp, Expr, Literal, SortExpr, UnaryOp};
+use crate::expr::{BinaryOp, Expr, Literal, Quantifier, SortExpr, UnaryOp};
 use crate::plan::{
-    Fetch, JoinCondition, NodeId, Operator, Origin, Plan, PlanNode, Rows, ScanSource, Stats,
+    CorrelationId, Fetch, Grouping, JoinCondition, NodeId, Operator, Origin, Plan, PlanNode,
+    RecursionMode, Rows, ScanSource, Stats,
 };
 
 impl fmt::Display for Plan {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         let mut printed = vec![false; self.nodes.len()];
-        self.write_node(f, self.root, None, 0, &mut printed)
+        let outer = self.bound_rows();
+        self.write_node(f, self.root, None, 0, &mut printed, &outer)
     }
 }
 
 impl fmt::Display for Expr {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write_expr(f, self, None)
+        write_expr(f, self, Ctx::default())
     }
 }
 
 type Cols<'a> = Option<Vec<&'a str>>;
+type Outer<'a> = HashMap<CorrelationId, Cols<'a>>;
+
+/// Names available when rendering one expression.
+#[derive(Clone, Copy, Default)]
+struct Ctx<'a> {
+    /// The row `Column`s index.
+    cols: Option<&'a [&'a str]>,
+    /// Per subquery input: its output names.
+    subs: &'a [Cols<'a>],
+    /// Per correlation: the bound row's names.
+    outer: Option<&'a Outer<'a>>,
+}
+
+impl<'a> Ctx<'a> {
+    fn with_cols(self, cols: Option<&'a [&'a str]>) -> Self {
+        Ctx { cols, ..self }
+    }
+}
 
 impl Plan {
     fn write_node(
@@ -35,6 +62,7 @@ impl Plan {
         parent: Option<NodeId>,
         depth: usize,
         printed: &mut [bool],
+        outer: &Outer<'_>,
     ) -> fmt::Result {
         let indent = "  ".repeat(depth);
         // Inputs must have smaller ids; anything else would not terminate.
@@ -48,7 +76,7 @@ impl Plan {
         }
         printed[id.0] = true;
         let mut args = String::new();
-        self.write_args(&mut args, node, id)?;
+        self.write_args(&mut args, node, id, outer)?;
         write!(f, "{indent}@{} {}", id.0, op_name(&node.op))?;
         if !args.is_empty() {
             write!(f, ": {args}")?;
@@ -56,7 +84,15 @@ impl Plan {
         write_stats(f, &node.stats)?;
         writeln!(f, " <- {}", OriginFmt(&node.origin))?;
         for &input in &node.inputs {
-            self.write_node(f, input, Some(id), depth + 1, printed)?;
+            self.write_node(f, input, Some(id), depth + 1, printed, outer)?;
+        }
+        for (k, sub) in node.subqueries.iter().enumerate() {
+            write!(f, "{indent}  subquery[{k}]")?;
+            if let Some(c) = sub.correlation {
+                write!(f, " ($c{})", c.0)?;
+            }
+            writeln!(f, ":")?;
+            self.write_node(f, sub.input, Some(id), depth + 2, printed, outer)?;
         }
         Ok(())
     }
@@ -71,14 +107,55 @@ impl Plan {
         Some(cols)
     }
 
-    fn write_args(&self, s: &mut String, node: &PlanNode, id: NodeId) -> fmt::Result {
+    /// The names of the row each correlation binds.
+    fn bound_rows(&self) -> Outer<'_> {
+        let mut outer = HashMap::new();
+        for (i, node) in self.nodes.iter().enumerate() {
+            if let Operator::Join {
+                correlation: Some(c),
+                ..
+            } = node.op
+            {
+                outer.insert(c, self.cols(&node.inputs[..1.min(node.inputs.len())]));
+            }
+            let eval = match node.op {
+                Operator::Scan { .. } => vec![NodeId(i)],
+                _ => node.inputs.clone(),
+            };
+            for s in &node.subqueries {
+                if let Some(c) = s.correlation {
+                    outer.insert(c, self.cols(&eval));
+                }
+            }
+        }
+        outer
+    }
+
+    fn write_args(
+        &self,
+        s: &mut String,
+        node: &PlanNode,
+        id: NodeId,
+        outer: &Outer<'_>,
+    ) -> fmt::Result {
         let row = self.cols(&node.inputs);
-        let row = row.as_deref();
+        let subs: Vec<Cols<'_>> = node
+            .subqueries
+            .iter()
+            .map(|q| self.cols(&[q.input]))
+            .collect();
+        let ctx = Ctx {
+            cols: row.as_deref(),
+            subs: &subs,
+            outer: Some(outer),
+        };
         match &node.op {
             Operator::Scan { source, filters } => {
                 match source {
                     ScanSource::Table(t) => write!(s, "table {t}")?,
                     ScanSource::Function(n) => write!(s, "function {n}")?,
+                    ScanSource::RowsFrom(names) if names.is_empty() => s.push_str("rows from ?"),
+                    ScanSource::RowsFrom(names) => write!(s, "rows from {}", names.join(", "))?,
                 }
                 let own = self.cols(&[id]);
                 if let Some(own) = &own {
@@ -86,26 +163,54 @@ impl Plan {
                 }
                 if !filters.is_empty() {
                     s.push_str(" filters=");
-                    write_list(s, filters, own.as_deref())?;
+                    write_list(s, filters, ctx.with_cols(own.as_deref()))?;
                 }
             }
             Operator::Cte { name } => s.push_str(name.as_deref().unwrap_or("")),
-            Operator::Projection { exprs } | Operator::Window { exprs } => {
-                write_exprs(s, exprs, row)?
-            }
+            Operator::Projection { exprs } => write_exprs(s, exprs, ctx)?,
+            Operator::Window { exprs } => write_opt_exprs(s, exprs.as_deref(), ctx)?,
+            Operator::Distinct { on } => write_opt_exprs(s, on.as_deref(), ctx)?,
             Operator::Filter { predicate } | Operator::InexactFilter { predicate } => {
-                write_expr(s, predicate, row)?
+                write_expr(s, predicate, ctx)?
             }
             Operator::Aggregate {
                 group_by,
                 aggregates,
+                grouping,
             } => {
                 s.push_str("group_by=");
-                write_list(s, group_by, row)?;
+                write_list(s, group_by, ctx)?;
+                match grouping {
+                    Grouping::Single => {}
+                    Grouping::Unknown => s.push_str(" sets=?"),
+                    Grouping::Sets(sets) => {
+                        s.push_str(" sets=[");
+                        for (k, set) in sets.iter().enumerate() {
+                            if k > 0 {
+                                s.push_str(", ");
+                            }
+                            s.push('(');
+                            for (j, &g) in set.iter().enumerate() {
+                                if j > 0 {
+                                    s.push_str(", ");
+                                }
+                                match group_by.get(g) {
+                                    Some(e) => write_expr(s, e, ctx)?,
+                                    None => write!(s, "#{g}?")?,
+                                }
+                            }
+                            s.push(')');
+                        }
+                        s.push(']');
+                    }
+                }
                 s.push_str(" aggregates=");
-                write_list(s, aggregates, row)?;
+                match aggregates {
+                    Some(aggregates) => write_list(s, aggregates, ctx)?,
+                    None => s.push('?'),
+                }
             }
-            Operator::Sort { order_by } => write_sorts(s, order_by, row)?,
+            Operator::Sort { order_by } => write_sorts(s, order_by, ctx)?,
             Operator::Limit { offset, fetch } => {
                 let mut parts = Vec::new();
                 if let Some(o) = offset {
@@ -124,20 +229,35 @@ impl Plan {
                 join_type,
                 on,
                 filter,
+                correlation,
             } => {
                 write!(s, "{join_type:?}")?;
-                self.write_conditions(s, node, on)?;
+                if let Some(c) = correlation {
+                    write!(s, " dependent $c{}", c.0)?;
+                }
+                self.write_conditions(s, node, on, ctx)?;
                 if !filter.is_empty() {
                     s.push_str(" filter=");
-                    write_list(s, filter, row)?;
+                    write_list(s, filter, ctx)?;
                 }
             }
             Operator::AsOfJoin { join_type, on } => {
                 write!(s, "{join_type:?}")?;
-                self.write_conditions(s, node, on)?;
+                self.write_conditions(s, node, on, ctx)?;
             }
-            Operator::Union { all } => s.push_str(if *all { "all" } else { "distinct" }),
-            Operator::Values | Operator::Empty | Operator::Unnest | Operator::PositionalJoin => {}
+            Operator::Union { all } | Operator::Intersect { all } | Operator::Except { all } => {
+                s.push_str(if *all { "all" } else { "distinct" })
+            }
+            Operator::RecursiveUnion { id, mode } => {
+                let mode = match mode {
+                    Some(RecursionMode::UnionAll) => "all",
+                    Some(RecursionMode::Union) => "distinct",
+                    None => "?",
+                };
+                write!(s, "$r{} {mode}", id.0)?;
+            }
+            Operator::WorkTable { id } => write!(s, "$r{}", id.0)?,
+            Operator::Values | Operator::Empty | Operator::Unnest => {}
         }
         Ok(())
     }
@@ -147,6 +267,7 @@ impl Plan {
         s: &mut String,
         node: &PlanNode,
         on: &[JoinCondition],
+        ctx: Ctx<'_>,
     ) -> fmt::Result {
         if on.is_empty() {
             return Ok(());
@@ -158,9 +279,9 @@ impl Plan {
             if k > 0 {
                 s.push_str(", ");
             }
-            write_operand(s, &c.left, left.as_deref())?;
+            write_operand(s, &c.left, ctx.with_cols(left.as_deref()))?;
             write!(s, " {} ", op_symbol(c.op))?;
-            write_operand(s, &c.right, right.as_deref())?;
+            write_operand(s, &c.right, ctx.with_cols(right.as_deref()))?;
         }
         s.push(']');
         Ok(())
@@ -183,10 +304,14 @@ fn op_name(op: &Operator) -> &'static str {
         Operator::Sample { .. } => "Sample",
         Operator::Unnest => "Unnest",
         Operator::TableFunction { .. } => "TableFunction",
+        Operator::Distinct { .. } => "Distinct",
         Operator::Join { .. } => "Join",
         Operator::AsOfJoin { .. } => "AsOfJoin",
-        Operator::PositionalJoin => "PositionalJoin",
         Operator::Union { .. } => "Union",
+        Operator::Intersect { .. } => "Intersect",
+        Operator::Except { .. } => "Except",
+        Operator::RecursiveUnion { .. } => "RecursiveUnion",
+        Operator::WorkTable { .. } => "WorkTable",
     }
 }
 
@@ -231,28 +356,36 @@ impl fmt::Display for OriginFmt<'_> {
     }
 }
 
-fn write_list(f: &mut impl Write, exprs: &[Expr], cols: Option<&[&str]>) -> fmt::Result {
+fn write_list(f: &mut impl Write, exprs: &[Expr], ctx: Ctx<'_>) -> fmt::Result {
     f.write_char('[')?;
-    write_exprs(f, exprs, cols)?;
+    write_exprs(f, exprs, ctx)?;
     f.write_char(']')
 }
 
-fn write_exprs(f: &mut impl Write, exprs: &[Expr], cols: Option<&[&str]>) -> fmt::Result {
+fn write_exprs(f: &mut impl Write, exprs: &[Expr], ctx: Ctx<'_>) -> fmt::Result {
     for (i, e) in exprs.iter().enumerate() {
         if i > 0 {
             f.write_str(", ")?;
         }
-        write_expr(f, e, cols)?;
+        write_expr(f, e, ctx)?;
     }
     Ok(())
 }
 
-fn write_sorts(f: &mut impl Write, sorts: &[SortExpr], cols: Option<&[&str]>) -> fmt::Result {
+/// Expressions, or `?` if not reported.
+fn write_opt_exprs(f: &mut impl Write, exprs: Option<&[Expr]>, ctx: Ctx<'_>) -> fmt::Result {
+    match exprs {
+        Some(exprs) => write_exprs(f, exprs, ctx),
+        None => f.write_char('?'),
+    }
+}
+
+fn write_sorts(f: &mut impl Write, sorts: &[SortExpr], ctx: Ctx<'_>) -> fmt::Result {
     for (i, s) in sorts.iter().enumerate() {
         if i > 0 {
             f.write_str(", ")?;
         }
-        write_expr(f, &s.expr, cols)?;
+        write_expr(f, &s.expr, ctx)?;
         f.write_str(if s.ascending { " ASC" } else { " DESC" })?;
         match s.nulls_first {
             Some(true) => f.write_str(" NULLS FIRST")?,
@@ -284,22 +417,63 @@ fn op_symbol(op: BinaryOp) -> &'static str {
 }
 
 /// Writes an operand, parenthesized if it is itself an operator expression.
-fn write_operand(f: &mut impl Write, e: &Expr, cols: Option<&[&str]>) -> fmt::Result {
-    if matches!(e, Expr::Binary { .. } | Expr::Unary { .. }) {
+fn write_operand(f: &mut impl Write, e: &Expr, ctx: Ctx<'_>) -> fmt::Result {
+    if matches!(
+        e,
+        Expr::Binary { .. } | Expr::Unary { .. } | Expr::Quantified { .. }
+    ) {
         f.write_char('(')?;
-        write_expr(f, e, cols)?;
+        write_expr(f, e, ctx)?;
         f.write_char(')')
     } else {
-        write_expr(f, e, cols)
+        write_expr(f, e, ctx)
     }
 }
 
-fn write_expr(f: &mut impl Write, e: &Expr, cols: Option<&[&str]>) -> fmt::Result {
+/// `{prefix}.name@i`, or `{prefix}#i` if the name is unknown.
+fn write_ref(f: &mut impl Write, prefix: &str, names: Option<&[&str]>, i: usize) -> fmt::Result {
+    match names.and_then(|c| c.get(i)) {
+        Some(name) => write!(f, "{prefix}.{name}@{i}"),
+        None => write!(f, "{prefix}#{i}"),
+    }
+}
+
+fn write_expr(f: &mut impl Write, e: &Expr, ctx: Ctx<'_>) -> fmt::Result {
+    let cols = ctx.cols;
+    let sub = |k: usize| ctx.subs.get(k).and_then(|c| c.as_deref());
     match e {
         Expr::Column(i) => match cols.and_then(|c| c.get(*i)) {
             Some(name) => write!(f, "{name}@{i}"),
             None => write!(f, "#{i}"),
         },
+        Expr::OuterColumn { correlation, index } => {
+            let names = ctx
+                .outer
+                .and_then(|o| o.get(correlation))
+                .and_then(|c| c.as_deref());
+            write_ref(f, &format!("$c{}", correlation.0), names, *index)
+        }
+        Expr::Subquery { subquery, column } => {
+            write_ref(f, &format!("$sub[{subquery}]"), sub(*subquery), *column)
+        }
+        Expr::Exists { subquery } => write!(f, "EXISTS($sub[{subquery}])"),
+        Expr::ArraySubquery { subquery } => write!(f, "ARRAY($sub[{subquery}])"),
+        Expr::Quantified {
+            left,
+            op,
+            quantifier,
+            subquery,
+            column,
+        } => {
+            write_operand(f, left, ctx)?;
+            let q = match quantifier {
+                Quantifier::Any => "ANY",
+                Quantifier::All => "ALL",
+            };
+            write!(f, " {} {q}(", op_symbol(*op))?;
+            write_ref(f, &format!("$sub[{subquery}]"), sub(*subquery), *column)?;
+            f.write_char(')')
+        }
         Expr::UnresolvedColumn(name) => f.write_str(name),
         Expr::Literal(Literal::Null) => f.write_str("NULL"),
         Expr::Literal(Literal::Boolean(b)) => f.write_str(if *b { "TRUE" } else { "FALSE" }),
@@ -308,29 +482,29 @@ fn write_expr(f: &mut impl Write, e: &Expr, cols: Option<&[&str]>) -> fmt::Resul
         Expr::Unary { op, expr } => match op {
             UnaryOp::Not => {
                 f.write_str("NOT ")?;
-                write_operand(f, expr, cols)
+                write_operand(f, expr, ctx)
             }
             UnaryOp::Neg => {
                 f.write_char('-')?;
-                write_operand(f, expr, cols)
+                write_operand(f, expr, ctx)
             }
             UnaryOp::IsNull => {
-                write_operand(f, expr, cols)?;
+                write_operand(f, expr, ctx)?;
                 f.write_str(" IS NULL")
             }
             UnaryOp::IsNotNull => {
-                write_operand(f, expr, cols)?;
+                write_operand(f, expr, ctx)?;
                 f.write_str(" IS NOT NULL")
             }
         },
         Expr::Binary { op, left, right } => {
-            write_operand(f, left, cols)?;
+            write_operand(f, left, ctx)?;
             write!(f, " {} ", op_symbol(*op))?;
-            write_operand(f, right, cols)
+            write_operand(f, right, ctx)
         }
         Expr::Cast { expr, to } => {
             f.write_str("CAST(")?;
-            write_expr(f, expr, cols)?;
+            write_expr(f, expr, ctx)?;
             write!(f, " AS {to})")
         }
         Expr::Function {
@@ -342,7 +516,7 @@ fn write_expr(f: &mut impl Write, e: &Expr, cols: Option<&[&str]>) -> fmt::Resul
             if *distinct {
                 f.write_str("DISTINCT ")?;
             }
-            write_exprs(f, args, cols)?;
+            write_exprs(f, args, ctx)?;
             f.write_char(')')
         }
         Expr::Window {
@@ -350,18 +524,18 @@ fn write_expr(f: &mut impl Write, e: &Expr, cols: Option<&[&str]>) -> fmt::Resul
             partition_by,
             order_by,
         } => {
-            write_expr(f, func, cols)?;
+            write_expr(f, func, ctx)?;
             f.write_str(" OVER (")?;
             if !partition_by.is_empty() {
                 f.write_str("PARTITION BY ")?;
-                write_exprs(f, partition_by, cols)?;
+                write_exprs(f, partition_by, ctx)?;
                 if !order_by.is_empty() {
                     f.write_char(' ')?;
                 }
             }
             if !order_by.is_empty() {
                 f.write_str("ORDER BY ")?;
-                write_sorts(f, order_by, cols)?;
+                write_sorts(f, order_by, ctx)?;
             }
             f.write_char(')')
         }

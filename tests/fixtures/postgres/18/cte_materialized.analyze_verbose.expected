@@ -1,0 +1,6 @@
+@4 Join: Inner on=[x.a@0 = y.a@0] [est=10 rows=10] <- Hash Join
+  @2 Projection: x.a, x.b [est=10 rows=10] <- CTE Scan (expanded)
+    @1 Cte: c [est=10 rows=10] <- CTE
+      @0 Scan: table public.t [t.a, t.b] filters=[t.a@0 < 10] [est=10 rows=10] <- Index Scan
+  @3 Projection: y.a, y.b [est=10 rows=10] <- Hash(elided), CTE Scan (expanded)
+    @1 (shared)

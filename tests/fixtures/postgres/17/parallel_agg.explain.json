@@ -1,0 +1,72 @@
+[
+  {
+    "Plan": {
+      "Node Type": "Aggregate",
+      "Strategy": "Sorted",
+      "Partial Mode": "Finalize",
+      "Parallel Aware": false,
+      "Async Capable": false,
+      "Startup Cost": 1614.86,
+      "Total Cost": 1615.03,
+      "Plan Rows": 3,
+      "Plan Width": 42,
+      "Group Key": ["l_returnflag"],
+      "Plans": [
+        {
+          "Node Type": "Gather Merge",
+          "Parent Relationship": "Outer",
+          "Parallel Aware": false,
+          "Async Capable": false,
+          "Startup Cost": 1614.86,
+          "Total Cost": 1614.93,
+          "Plan Rows": 6,
+          "Plan Width": 42,
+          "Workers Planned": 2,
+          "Plans": [
+            {
+              "Node Type": "Sort",
+              "Parent Relationship": "Outer",
+              "Parallel Aware": false,
+              "Async Capable": false,
+              "Startup Cost": 1614.84,
+              "Total Cost": 1614.85,
+              "Plan Rows": 3,
+              "Plan Width": 42,
+              "Sort Key": ["l_returnflag"],
+              "Plans": [
+                {
+                  "Node Type": "Aggregate",
+                  "Strategy": "Hashed",
+                  "Partial Mode": "Partial",
+                  "Parent Relationship": "Outer",
+                  "Parallel Aware": false,
+                  "Async Capable": false,
+                  "Startup Cost": 1614.78,
+                  "Total Cost": 1614.81,
+                  "Plan Rows": 3,
+                  "Plan Width": 42,
+                  "Group Key": ["l_returnflag"],
+                  "Planned Partitions": 0,
+                  "Plans": [
+                    {
+                      "Node Type": "Seq Scan",
+                      "Parent Relationship": "Outer",
+                      "Parallel Aware": true,
+                      "Async Capable": false,
+                      "Relation Name": "lineitem",
+                      "Alias": "lineitem",
+                      "Startup Cost": 0.00,
+                      "Total Cost": 1426.73,
+                      "Plan Rows": 25073,
+                      "Plan Width": 7
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

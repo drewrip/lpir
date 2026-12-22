@@ -1,0 +1,15 @@
+[
+  {
+    "Plan": {
+      "Node Type": "Values Scan",
+      "Parallel Aware": false,
+      "Async Capable": false,
+      "Alias": "*VALUES*",
+      "Startup Cost": 0.00,
+      "Total Cost": 0.03,
+      "Plan Rows": 2,
+      "Plan Width": 36,
+      "Disabled": false
+    }
+  }
+]

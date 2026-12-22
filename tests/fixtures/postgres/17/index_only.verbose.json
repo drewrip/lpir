@@ -1,0 +1,20 @@
+[
+  {
+    "Plan": {
+      "Node Type": "Index Only Scan",
+      "Parallel Aware": false,
+      "Async Capable": false,
+      "Scan Direction": "Forward",
+      "Index Name": "t_pkey",
+      "Relation Name": "t",
+      "Schema": "public",
+      "Alias": "t",
+      "Startup Cost": 0.28,
+      "Total Cost": 5.15,
+      "Plan Rows": 50,
+      "Plan Width": 4,
+      "Output": ["a"],
+      "Index Cond": "(t.a < 50)"
+    }
+  }
+]

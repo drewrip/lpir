@@ -1,0 +1,139 @@
+[
+  {
+    "Plan": {
+      "Node Type": "Aggregate",
+      "Strategy": "Sorted",
+      "Partial Mode": "Simple",
+      "Parallel Aware": false,
+      "Async Capable": false,
+      "Startup Cost": 95.97,
+      "Total Cost": 170.87,
+      "Plan Rows": 1008,
+      "Plan Width": 19,
+      "Actual Startup Time": 0.217,
+      "Actual Total Time": 0.302,
+      "Actual Rows": 508,
+      "Actual Loops": 1,
+      "Output": ["t.b", "u.c", "count(*)"],
+      "Grouping Sets": [
+        {
+          "Group Keys": [
+            ["t.b"],
+            []
+          ]
+        },
+        {
+          "Sort Key": ["u.c"],
+          "Group Keys": [
+            ["u.c"]
+          ]
+        }
+      ],
+      "Plans": [
+        {
+          "Node Type": "Sort",
+          "Parent Relationship": "Outer",
+          "Parallel Aware": false,
+          "Async Capable": false,
+          "Startup Cost": 95.97,
+          "Total Cost": 98.47,
+          "Plan Rows": 1000,
+          "Plan Width": 11,
+          "Actual Startup Time": 0.209,
+          "Actual Total Time": 0.217,
+          "Actual Rows": 500,
+          "Actual Loops": 1,
+          "Output": ["t.b", "u.c"],
+          "Sort Key": ["t.b"],
+          "Sort Method": "quicksort",
+          "Sort Space Used": 40,
+          "Sort Space Type": "Memory",
+          "Plans": [
+            {
+              "Node Type": "Hash Join",
+              "Parent Relationship": "Outer",
+              "Parallel Aware": false,
+              "Async Capable": false,
+              "Join Type": "Inner",
+              "Startup Cost": 27.50,
+              "Total Cost": 46.14,
+              "Plan Rows": 1000,
+              "Plan Width": 11,
+              "Actual Startup Time": 0.071,
+              "Actual Total Time": 0.133,
+              "Actual Rows": 500,
+              "Actual Loops": 1,
+              "Output": ["t.b", "u.c"],
+              "Inner Unique": true,
+              "Hash Cond": "(u.a = t.a)",
+              "Plans": [
+                {
+                  "Node Type": "Seq Scan",
+                  "Parent Relationship": "Outer",
+                  "Parallel Aware": false,
+                  "Async Capable": false,
+                  "Relation Name": "u",
+                  "Schema": "public",
+                  "Alias": "u",
+                  "Startup Cost": 0.00,
+                  "Total Cost": 16.00,
+                  "Plan Rows": 1000,
+                  "Plan Width": 12,
+                  "Actual Startup Time": 0.003,
+                  "Actual Total Time": 0.024,
+                  "Actual Rows": 1000,
+                  "Actual Loops": 1,
+                  "Output": ["u.a", "u.c"]
+                },
+                {
+                  "Node Type": "Hash",
+                  "Parent Relationship": "Inner",
+                  "Parallel Aware": false,
+                  "Async Capable": false,
+                  "Startup Cost": 15.00,
+                  "Total Cost": 15.00,
+                  "Plan Rows": 1000,
+                  "Plan Width": 7,
+                  "Actual Startup Time": 0.065,
+                  "Actual Total Time": 0.065,
+                  "Actual Rows": 1000,
+                  "Actual Loops": 1,
+                  "Output": ["t.b", "t.a"],
+                  "Hash Buckets": 1024,
+                  "Original Hash Buckets": 1024,
+                  "Hash Batches": 1,
+                  "Original Hash Batches": 1,
+                  "Peak Memory Usage": 48,
+                  "Plans": [
+                    {
+                      "Node Type": "Seq Scan",
+                      "Parent Relationship": "Outer",
+                      "Parallel Aware": false,
+                      "Async Capable": false,
+                      "Relation Name": "t",
+                      "Schema": "public",
+                      "Alias": "t",
+                      "Startup Cost": 0.00,
+                      "Total Cost": 15.00,
+                      "Plan Rows": 1000,
+                      "Plan Width": 7,
+                      "Actual Startup Time": 0.002,
+                      "Actual Total Time": 0.032,
+                      "Actual Rows": 1000,
+                      "Actual Loops": 1,
+                      "Output": ["t.b", "t.a"]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "Planning Time": 0.287,
+    "Triggers": [
+    ],
+    "Execution Time": 0.348
+  }
+]

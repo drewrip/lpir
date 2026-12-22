@@ -1,0 +1,67 @@
+[
+  {
+    "Plan": {
+      "Node Type": "Nested Loop",
+      "Parallel Aware": false,
+      "Async Capable": false,
+      "Join Type": "Inner",
+      "Startup Cost": 0.44,
+      "Total Cost": 189.37,
+      "Plan Rows": 92,
+      "Plan Width": 30,
+      "Output": ["lineitem.l_orderkey", "supplier.s_name"],
+      "Inner Unique": true,
+      "Plans": [
+        {
+          "Node Type": "Index Scan",
+          "Parent Relationship": "Outer",
+          "Parallel Aware": false,
+          "Async Capable": false,
+          "Scan Direction": "Forward",
+          "Index Name": "lineitem_pkey",
+          "Relation Name": "lineitem",
+          "Schema": "public",
+          "Alias": "lineitem",
+          "Startup Cost": 0.29,
+          "Total Cost": 164.46,
+          "Plan Rows": 92,
+          "Plan Width": 8,
+          "Output": ["lineitem.l_orderkey", "lineitem.l_partkey", "lineitem.l_suppkey", "lineitem.l_linenumber", "lineitem.l_quantity", "lineitem.l_extendedprice", "lineitem.l_discount", "lineitem.l_tax", "lineitem.l_returnflag", "lineitem.l_linestatus", "lineitem.l_shipdate", "lineitem.l_commitdate", "lineitem.l_receiptdate", "lineitem.l_shipinstruct", "lineitem.l_shipmode", "lineitem.l_comment"],
+          "Index Cond": "(lineitem.l_orderkey < 100)"
+        },
+        {
+          "Node Type": "Memoize",
+          "Parent Relationship": "Inner",
+          "Parallel Aware": false,
+          "Async Capable": false,
+          "Startup Cost": 0.15,
+          "Total Cost": 0.39,
+          "Plan Rows": 1,
+          "Plan Width": 30,
+          "Output": ["supplier.s_name", "supplier.s_suppkey"],
+          "Cache Key": "lineitem.l_suppkey",
+          "Cache Mode": "logical",
+          "Plans": [
+            {
+              "Node Type": "Index Scan",
+              "Parent Relationship": "Outer",
+              "Parallel Aware": false,
+              "Async Capable": false,
+              "Scan Direction": "Forward",
+              "Index Name": "supplier_pkey",
+              "Relation Name": "supplier",
+              "Schema": "public",
+              "Alias": "supplier",
+              "Startup Cost": 0.14,
+              "Total Cost": 0.38,
+              "Plan Rows": 1,
+              "Plan Width": 30,
+              "Output": ["supplier.s_name", "supplier.s_suppkey"],
+              "Index Cond": "(supplier.s_suppkey = lineitem.l_suppkey)"
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,35 @@
+[
+  {
+    "Plan": {
+      "Node Type": "CTE Scan",
+      "Parallel Aware": false,
+      "Async Capable": false,
+      "CTE Name": "x",
+      "Alias": "x",
+      "Startup Cost": 17.50,
+      "Total Cost": 37.50,
+      "Plan Rows": 1000,
+      "Plan Width": 36,
+      "Disabled": false,
+      "Output": ["x.b", "x.c"],
+      "Plans": [
+        {
+          "Node Type": "Seq Scan",
+          "Parent Relationship": "InitPlan",
+          "Subplan Name": "CTE x",
+          "Parallel Aware": false,
+          "Async Capable": false,
+          "Relation Name": "t",
+          "Schema": "public",
+          "Alias": "t",
+          "Startup Cost": 0.00,
+          "Total Cost": 17.50,
+          "Plan Rows": 1000,
+          "Plan Width": 7,
+          "Disabled": false,
+          "Output": ["(t.a + 1)", "t.b"]
+        }
+      ]
+    }
+  }
+]
