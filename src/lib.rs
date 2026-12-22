@@ -48,7 +48,7 @@
 //! output rows:
 //! - `None`: the engine reported no output figure for this point, including figures known
 //!   not to be output rows.
-//! - `Known(n)`: exact.
+//! - `Known(n)`: exact, except for PostgreSQL's rounded totals (below).
 //! - `Unknown`: the engine reported figures, but the adapter added or collapsed nodes, so
 //!   this node's output can't be determined exactly.
 //!

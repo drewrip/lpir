@@ -96,8 +96,8 @@
 //! # Known quirks
 //! - `Limit` counts and offsets aren't printed.
 //! - Ordering implied by an index scan isn't represented.
-//! - `actual_rows` is rounded when `Actual Loops > 1`; rescanned nodes count rows over all
-//!   executions.
+//! - `actual_rows` is rounded when `Actual Loops > 1`, so [`crate::verify()`] skips row
+//!   checks on such figures; rescanned nodes count rows over all executions.
 //! - A `Sort`, `Incremental Sort` or `WindowAgg` (without `Run Condition`) reports the rows
 //!   its consumer pulled (a `Limit` stops early) or re-read (rescans), not its output: it
 //!   takes its input's actual rows, and the reported ones stay in `SourceOperator::stats`.

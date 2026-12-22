@@ -462,6 +462,26 @@ fn rows() {
         assert_eq!(p.nodes[1].stats.estimated_rows, known(2));
     }
 
+    // Rounded totals under rescans don't add up; verify skips them.
+    let json = r#"[{"Plan": {"Node Type": "Nested Loop", "Join Type": "Inner", "Plan Rows": 6,
+        "Actual Rows": 6, "Actual Loops": 1, "Plans": [
+        {"Node Type": "Seq Scan", "Parent Relationship": "Outer", "Relation Name": "t",
+         "Alias": "t", "Plan Rows": 2, "Actual Rows": 2, "Actual Loops": 1},
+        {"Node Type": "Append", "Parent Relationship": "Inner", "Plan Rows": 3,
+         "Actual Rows": 3, "Actual Loops": 2, "Plans": [
+          {"Node Type": "Seq Scan", "Parent Relationship": "Member", "Relation Name": "u",
+           "Alias": "u", "Plan Rows": 2, "Actual Rows": 2, "Actual Loops": 2},
+          {"Node Type": "Seq Scan", "Parent Relationship": "Member", "Relation Name": "v",
+           "Alias": "v", "Plan Rows": 2, "Actual Rows": 2, "Actual Loops": 2}]}]}}]"#;
+    let p = postgres::parse(json, Version::V17).unwrap();
+    let union = find(&p, |op| matches!(op, Operator::Union { .. }));
+    assert_eq!(p.node(union).stats.actual_rows, known(6));
+    let errors = verify(&p).unwrap_err();
+    assert!(
+        errors.iter().all(|e| e.kind == VerifyErrorKind::Schema),
+        "{errors:?}"
+    );
+
     for &version in Version::ALL {
         // A SubPlan that never ran.
         let plan = fixture(version, "tpch_q17.analyze_verbose");

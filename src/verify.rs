@@ -7,7 +7,7 @@ use arrow_schema::{DataType, Field, FieldRef};
 use crate::expr::Expr;
 use crate::plan::{
     CorrelationId, Fetch, Grouping, JoinCondition, JoinType, NodeId, Operator, Origin, Plan,
-    RecursionId, RecursionMode, Rows,
+    PlanNode, RecursionId, RecursionMode, Rows, SourceOperator,
 };
 use crate::schema::is_unknown;
 
@@ -44,7 +44,8 @@ pub enum VerifyErrorKind {
 ///   `UnresolvedColumn` only in scan-level predicates; columns, outer columns and subquery
 ///   columns in range; output schemas consistent with the operator (names and types,
 ///   ignoring metadata).
-/// - Stats: known `actual_rows` consistent with the inputs'; `Rows::Unknown` only on
+/// - Stats: known `actual_rows` consistent with the inputs' (skipping figures rounded by
+///   the adapter: PostgreSQL's under `Actual Loops > 1`); `Rows::Unknown` only on
 ///   synthesized nodes, expansion primaries and collapsed nodes; well-formed origins.
 ///
 /// Plans with unknown types (e.g. from an adapter without type inference) always fail
@@ -54,6 +55,8 @@ pub fn verify(plan: &Plan) -> Result<(), Vec<VerifyError>> {
         plan,
         errors: Vec::new(),
         bound: HashMap::new(),
+        rescanned: plan.engine == "postgres"
+            && plan.nodes.iter().any(|n| sources(n).any(|s| loops(s) > 1)),
     };
     v.run();
     if v.errors.is_empty() {
@@ -82,6 +85,8 @@ struct Verifier<'a> {
     errors: Vec<VerifyError>,
     /// The row each declared correlation binds (`None` = unknown).
     bound: HashMap<CorrelationId, Option<Vec<FieldRef>>>,
+    /// Some PostgreSQL operator ran more than once, so some figures are rounded.
+    rescanned: bool,
 }
 
 impl<'a> Verifier<'a> {
@@ -570,16 +575,28 @@ impl<'a> Verifier<'a> {
         }
     }
 
+    /// Whether node `i`'s `actual_rows` may be rounded: it comes from a PostgreSQL operator
+    /// with `Actual Loops > 1`, or is synthesized (no loops of its own) in a plan with one.
+    fn rounded(&self, i: usize) -> bool {
+        let node = &self.plan.nodes[i];
+        self.rescanned
+            && (matches!(node.origin, Origin::Synthesized { .. })
+                || sources(node).any(|s| loops(s) > 1))
+    }
+
     fn check_rows(&mut self, i: usize) {
         let plan = self.plan;
         let node = &plan.nodes[i];
         let known = |id: NodeId| match plan.node(id).stats.actual_rows {
-            Some(Rows::Known(n)) => Some(n),
+            Some(Rows::Known(n)) if !self.rounded(id.0) => Some(n),
             _ => None,
         };
         let Some(Rows::Known(out)) = node.stats.actual_rows else {
             return;
         };
+        if self.rounded(i) {
+            return;
+        }
         let first = node.inputs.first().and_then(|&id| known(id));
         let ok = match &node.op {
             Operator::Cte { .. }
@@ -648,6 +665,24 @@ impl<'a> Verifier<'a> {
             self.err(i, VerifyErrorKind::Stats, "Rows::Unknown on a mapped node");
         }
     }
+}
+
+/// A node's engine operators (none if synthesized).
+fn sources(node: &PlanNode) -> impl Iterator<Item = &SourceOperator> {
+    match &node.origin {
+        Origin::Engine { sources, .. } => sources.as_slice(),
+        Origin::Synthesized { .. } => &[],
+    }
+    .iter()
+}
+
+/// A PostgreSQL operator's `Actual Loops` (0 if absent).
+fn loops(source: &SourceOperator) -> u64 {
+    source
+        .details
+        .get("Actual Loops")
+        .and_then(serde_json::Value::as_u64)
+        .unwrap_or(0)
 }
 
 /// Whether node `from` lies in `scope`'s correlated input: walking up from `from`, every
